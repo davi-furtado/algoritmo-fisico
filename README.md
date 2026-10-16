@@ -45,7 +45,7 @@ algoritmo-fisico/
 ├── README.md
 ├── pyproject.toml
 ├── uv.lock
-├── api.py                         # API FastAPI e endpoint POST /
+├── main.py                        # API FastAPI e endpoint POST /
 ├── blocks/
 │   ├── blocks.json                # Mapeamento dos IDs ArUco
 │   ├── blocks.pdf                 # Blocos físicos para impressão
