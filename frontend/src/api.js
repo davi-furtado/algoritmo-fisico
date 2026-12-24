@@ -1,7 +1,7 @@
 const API_URL = `${(import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')}/`
 
 const OFFLINE_MESSAGE =
-  'Não consegui falar com o programa que lê os blocos. Verifique se a API está aberta no computador e tente de novo.'
+  'Não consegui falar com o programa que lê os blocos. Verifique se ele está aberto no computador e tente de novo.'
 
 function failure(error) {
   return { error, output: '', pseudocode: '', python: '' }

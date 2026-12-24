@@ -23,6 +23,7 @@ RECUO_PYTHON = 4
 
 ABREM_BLOCO = {"inicio", "se", "repita", "enquanto"}
 FECHAM_BLOCO = {"fim", "fim se", "fim repita", "fim enquanto"}
+FECHAM_LACO = {"fim repita", "fim enquanto"}
 RAMOS_DO_SE = {"senao", "senao se"}
 PALAVRAS_DE_CONTROLE = {"inicio", "fim", "se", "senao", "repita", "enquanto"}
 
@@ -68,18 +69,24 @@ def _sem_blocos_grudados(linha):
     return " ".join(tokens)
 
 
-def _sem_fechadores_sobrando(linhas):
-    """Descarta "fim se/repita/enquanto" que não fecham nenhum bloco aberto."""
-    abertos = 0
+def _acertar_fechadores(linhas):
+    """
+    Descarta "fim se/repita/enquanto" que não fecham nenhum bloco aberto e
+    troca entre si "fim repita" e "fim enquanto" quando o laço aberto é o
+    outro: há peças antigas com o texto de um e o marcador do outro.
+    """
+    abertos = []
     resultado = []
     for linha in linhas:
         comando, _ = keyword(linha.split())
         if comando in ABREM_BLOCO - {"inicio"}:
-            abertos += 1
+            abertos.append(comando)
         elif comando in FECHAM_BLOCO:
-            if abertos == 0 and comando != "fim":
+            if not abertos and comando != "fim":
                 continue
-            abertos = max(abertos - 1, 0)
+            aberto = abertos.pop() if abertos else None
+            if comando in FECHAM_LACO and aberto in ("repita", "enquanto"):
+                linha = f"fim {aberto}"
         resultado.append(linha)
     return resultado
 
@@ -113,7 +120,7 @@ def clean(pseudocode):
         ultimo = len(validas) - 1 - validas[::-1].index("fim")
         validas = validas[: ultimo + 1]
 
-    return "\n".join(_sem_fechadores_sobrando(validas))
+    return "\n".join(_acertar_fechadores(validas))
 
 
 def indentation_levels(lines):

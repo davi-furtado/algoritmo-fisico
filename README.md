@@ -34,7 +34,7 @@ O repositório contém duas superfícies de uso:
 ## Estrutura atual
 
 A árvore foi revisada com `uv run pyletree -g`. O diretório `.git` e os
-artefatos gerados (`node_modules`, `frontend/dist` e caches locais) não são
+artefatos gerados (`node_modules` e caches locais) não são
 fontes do aplicativo e, por isso, estão omitidos da representação abaixo.
 
 ```text
@@ -78,6 +78,7 @@ algoritmo-fisico/
 │           ├── ActionButton.jsx
 │           ├── CodePanel.jsx
 │           └── ZoomDialog.jsx
+├── site/                          # Site já compilado, servido pelo main.py
 ├── pics/                          # Imagens de teste e exemplos
 └── tests/
     ├── api.py                     # Testes da API
@@ -92,38 +93,30 @@ algoritmo-fisico/
 
 - Python 3.13 ou superior (o `uv` instala o 3.14, conforme `.python-version`).
 - [uv](https://docs.astral.sh/uv/) para instalar e executar o ambiente Python.
-- Node.js e npm para o frontend.
+- Node.js e npm apenas para quem for alterar o frontend.
 
 As dependências Python incluem FastAPI[standard], OpenCV, NumPy e Pillow. As dependências do site incluem React, React DOM, Vite e os plugins do Biome.
 
-## Instalação
+## Como usar em sala
 
-Na raiz do repositório:
-
-```powershell
-uv sync
-```
-
-Na pasta do site:
-
-```powershell
-cd frontend
-npm install
-```
-
-## Executando a API
-
-Em um terminal, na raiz:
-
-```powershell
-uv run fastapi run main.py
-```
-
-Também é possível iniciar diretamente:
+Com o [uv](https://docs.astral.sh/uv/) instalado, execute na raiz do repositório:
 
 ```powershell
 uv run main.py
 ```
+
+O navegador abre sozinho em `http://localhost:8000`. Na primeira vez é preciso
+internet para baixar as dependências; depois, o programa funciona sem ela.
+
+### Pelo celular
+
+Com o celular na mesma rede Wi-Fi do computador, abra no navegador dele o
+endereço que aparece no terminal (por exemplo, `http://192.168.0.10:8000`). O
+botão **Tirar foto** abre a câmera direto. Se a página não abrir, verifique se
+o firewall do computador libera o Python em redes privadas; algumas redes de
+escola também impedem que os aparelhos se enxerguem.
+
+## API
 
 O endpoint de processamento é:
 
@@ -147,36 +140,20 @@ Formatos aceitos: JPG, JPEG, PNG, BMP e WEBP. A resposta contém:
 Quando ocorre uma falha, `error` contém a mensagem em português. A
 documentação interativa fica em `http://localhost:8000/docs`.
 
-## Executando o site React
+## Alterando o site
 
-Com a API em execução, abra outro terminal e execute:
+Só é necessário para quem for modificar o frontend. Com o `main.py` em execução,
+abra outro terminal:
 
 ```powershell
 cd frontend
-```
-
-E em seguida:
-
-```powershell
+npm install
 npm run dev
 ```
 
-ou
-
-```powershell
-npx vite
-```
-
-O Vite informa a URL local, normalmente `http://localhost:5173`.
-
-### Usando pelo celular
-
-Com o celular na mesma rede Wi-Fi do computador, abra no navegador dele o
-endereço que o Vite mostra em `Network` (por exemplo,
-`http://192.168.0.10:5173`). O botão **Tirar foto** abre a câmera direto. Se a
-página não abrir, verifique se o firewall do computador libera o Node.js em
-redes privadas; algumas redes de escola também impedem que os aparelhos se
-enxerguem.
+O Vite informa a URL local, normalmente `http://localhost:5173`, e atualiza a
+página a cada mudança. Ao terminar, execute `npm run build` e inclua a pasta
+`site/` no commit: é ela que o `main.py` mostra aos professores.
 
 ### API em outro computador
 
@@ -191,7 +168,7 @@ Comandos disponíveis no `frontend/package.json`:
 
 ```powershell
 npm run dev       # servidor de desenvolvimento
-npm run build     # build de produção em frontend/dist
+npm run build     # compila o site na pasta site/
 npm run preview   # servir o build localmente
 npm run lint      # Biome
 npm run format    # Biome

@@ -1,5 +1,8 @@
 import asyncio
+import socket
+import webbrowser
 from pathlib import Path
+from threading import Timer
 from typing import Annotated
 
 from fastapi import (
@@ -10,9 +13,12 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from core import pipeline
 from schemas import ConversionResponse, ErrorResponse, ValidationErrorResponse
+
+PORT = 8000
 
 # Instância principal da aplicação FastAPI
 app = FastAPI(
@@ -29,6 +35,8 @@ app.add_middleware(
 )
 
 
+# O site chama /api/. A raiz continua valendo para quem usa a API diretamente.
+@app.post("/api/", include_in_schema=False)
 @app.post(
     "/",
     summary="Converte imagem para código",
@@ -113,7 +121,32 @@ async def convert(
     return ConversionResponse(**result)
 
 
+# Site já compilado (npm run build em frontend/). Fica por último para não
+# esconder as rotas da API.
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "site", html=True))
+
+
+def local_network_ip() -> str | None:
+    """Endereço deste computador na rede local, ou None se estiver sem rede."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        try:
+            # Em UDP, connect só escolhe a placa de rede: nada é enviado
+            sock.connect(("192.168.0.1", 80))
+            return sock.getsockname()[0]
+        except OSError:
+            return None
+
+
 if __name__ == "__main__":
     from uvicorn import run
 
-    run(app, host="0.0.0.0")
+    url = f"http://localhost:{PORT}"
+    ip = local_network_ip()
+    print(f"\n  Algoritmo Físico aberto em {url}")
+    if ip:
+        print(f"  No celular, na mesma rede Wi-Fi: http://{ip}:{PORT}")
+    print("  Para encerrar, feche esta janela ou aperte Ctrl+C.\n", flush=True)
+
+    # Espera o servidor subir antes de abrir o navegador
+    Timer(1.5, webbrowser.open, [url]).start()
+    run(app, host="0.0.0.0", port=PORT, log_level="warning")

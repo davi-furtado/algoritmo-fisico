@@ -38,6 +38,13 @@ import numpy as np
 # 1.2 -> 15 acertos | 1.6 -> 17 acertos | 2.0 -> 11 acertos
 TOLERANCIA_LINHA = 1.6
 
+# As peças "fim", "fim se", "fim repita" e "fim enquanto" têm metade da altura
+# das outras: empilhadas, ficam a cerca de 1.5 marcador de distância e seriam
+# lidas como uma linha só. Como elas nunca dividem a linha com outro bloco, só
+# são juntadas quando estão praticamente na mesma altura.
+TOLERANCIA_FECHADOR = 0.7
+FECHADORES = {"fim", "fim se", "fim repita", "fim enquanto"}
+
 
 def _caminho_blocos():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "blocks.json")
@@ -87,6 +94,34 @@ def _tamanho_medio(cantos):
     return float(np.median(lados)) if lados else 1.0
 
 
+def _agrupar_linhas(pontos, tamanho):
+    """
+    Junta os marcadores (x, y, id), já endireitados, em linhas de cima para
+    baixo. `tamanho` é o lado médio dos marcadores.
+    """
+    pontos = sorted(pontos, key=lambda p: (p[1], p[0]))
+    fechadores = [p for p in pontos if BLOCOS.get(str(p[2])) in FECHADORES]
+    demais = [p for p in pontos if BLOCOS.get(str(p[2])) not in FECHADORES]
+
+    # Os fechadores entram por último para não deslocar o centro das linhas
+    linhas = []
+    for grupo, tolerancia in (
+        (demais, TOLERANCIA_LINHA),
+        (fechadores, TOLERANCIA_FECHADOR),
+    ):
+        for x, y, marcador in grupo:
+            for linha in linhas:
+                if abs(linha["soma"] / linha["qtd"] - y) < tamanho * tolerancia:
+                    linha["itens"].append((x, marcador))
+                    linha["soma"] += y
+                    linha["qtd"] += 1
+                    break
+            else:
+                linhas.append({"soma": y, "qtd": 1, "itens": [(x, marcador)]})
+
+    return sorted(linhas, key=lambda l: l["soma"] / l["qtd"])
+
+
 def read_blocks(image):
     """
     Recebe uma imagem (array do OpenCV) e devolve o pseudocódigo lido.
@@ -102,7 +137,6 @@ def read_blocks(image):
     angulo = _orientacao_media(cantos)
     cos_a = math.cos(-angulo)
     sen_a = math.sin(-angulo)
-    limiar = _tamanho_medio(cantos) * TOLERANCIA_LINHA
 
     # Coordenadas de cada marcador já giradas para o "endireitado"
     pontos = []
@@ -115,20 +149,7 @@ def read_blocks(image):
         mid = int(np.array(marcador).ravel()[0])
         pontos.append((x * cos_a - y * sen_a, x * sen_a + y * cos_a, mid))
 
-    pontos.sort(key=lambda p: (p[1], p[0]))
-
-    linhas = []
-    for x, y, marcador in pontos:
-        for linha in linhas:
-            if abs(linha["soma"] / linha["qtd"] - y) < limiar:
-                linha["itens"].append((x, marcador))
-                linha["soma"] += y
-                linha["qtd"] += 1
-                break
-        else:
-            linhas.append({"soma": y, "qtd": 1, "itens": [(x, marcador)]})
-
-    linhas.sort(key=lambda l: l["soma"] / l["qtd"])
+    linhas = _agrupar_linhas(pontos, _tamanho_medio(cantos))
 
     texto = []
     for linha in linhas:

@@ -71,7 +71,7 @@
   },
   {
     "path": "pics/Img-19.jpeg",
-    "pseudocode": "inicio\n  inicio\n    repita resultado 10 vale 1\n      mostre resultado\nfim",
+    "pseudocode": "inicio\n  inicio\n    repita resultado 10 vale 1\n      mostre resultado\n    fim repita\nfim",
     "python": "",
     "output": "",
     "error": "O bloco \"resultado\" foi usado antes de receber um valor."
@@ -162,7 +162,7 @@
   },
   {
     "path": "pics/img-24.jpeg",
-    "pseudocode": "inicio\n  enquanto 20 != 3\n    mostre 4\nfim",
+    "pseudocode": "inicio\n  enquanto 20 != 3\n    mostre 4\n  fim enquanto\nfim",
     "python": "while 20 != 3:\n    print(4)",
     "output": "4\n4\n4\n4\n4\n4\n4\n4\n...",
     "error": "O algoritmo n\u00e3o parou sozinho - parece um la\u00e7o infinito."
