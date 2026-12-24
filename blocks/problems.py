@@ -2,7 +2,7 @@
 
 Uso: uv run blocks/problems.py
 
-Gera problems.pdf (para os alunos) e answers.pdf (gabarito do professor). Cada
+Gera problems.pdf (para os alunos) e gabarito.pdf (gabarito do professor). Cada
 solução é executada pelos testes, que conferem a saída e se o kit tem todas as
 peças necessárias.
 """
@@ -625,7 +625,7 @@ def gerar_problemas(destino=pdf.PASTA / "problems.pdf"):
     canvas.save()
 
 
-def gerar_gabarito(destino=pdf.PASTA / "answers.pdf"):
+def gerar_gabarito(destino=pdf.PASTA / "gabarito.pdf"):
     _registrar_fontes()
     canvas = Canvas(str(destino), pagesize=A4, invariant=1)
     canvas.setTitle("Algoritmo Físico: gabarito dos problemas")

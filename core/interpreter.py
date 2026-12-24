@@ -17,9 +17,12 @@ laço infinito. Três problemas:
 
 Aqui o pseudocódigo é interpretado passo a passo. O laço infinito é controlado
 por um contador de passos, sem precisar de processo separado. E os erros saem
-em português, apontando o que faltou.
+em português, explicando a ideia por trás da regra (veja errors.py).
 """
 
+import operator
+
+from .errors import ErroDeAlgoritmo
 from .labels import rotulo
 
 LIMITE_PASSOS = 200_000
@@ -27,10 +30,6 @@ LIMITE_LINHAS_SAIDA = 200
 # Sem este limite, "valor vale valor * valor" dentro de um laço cria números
 # gigantes que travam o computador antes de o limite de passos ser atingido.
 LIMITE_NUMERO = 10**15
-
-
-class ErroDeAlgoritmo(Exception):
-    """Erro que a criança precisa entender: falta um bloco, sobra um bloco."""
 
 
 # --------------------------------------------------------------------------
@@ -41,75 +40,62 @@ COMPARADORES = {"==", "!=", "<", ">", "<=", ">="}
 ADITIVOS = {"+", "-"}
 MULTIPLICATIVOS = {"*", "/", "%", "//"}
 
+CONTAS = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+    "//": operator.floordiv,
+    "%": operator.mod,
+    "==": operator.eq,
+    "!=": operator.ne,
+    "<": operator.lt,
+    ">": operator.gt,
+    "<=": operator.le,
+    ">=": operator.ge,
+}
+
 
 def _valor_do_token(token, variaveis):
     if token == "verdadeiro":
         return True
     if token == "falso":
         return False
-    if token.lstrip("-").isdigit():
+    if token.isdigit():
         return int(token)
+    if token in CONTAS:
+        raise ErroDeAlgoritmo("conta_incompleta", lado="antes", sinal=rotulo(token))
+    if token in PALAVRAS_DE_COMANDO:
+        raise ErroDeAlgoritmo("bloco_sobrando", bloco=rotulo(token))
     if token in variaveis:
         return variaveis[token]
-    raise ErroDeAlgoritmo(
-        f'O bloco "{rotulo(token)}" foi usado antes de receber um valor.'
-    )
+    raise ErroDeAlgoritmo("variavel_sem_valor", bloco=rotulo(token), variavel=token)
 
 
-def _aplicar(operador, a, b):
-    resultado = _calcular(operador, a, b)
-    if abs(resultado) > LIMITE_NUMERO:
-        raise ErroDeAlgoritmo("O resultado da conta ficou grande demais.")
-    return resultado
-
-
-def _calcular(operador, a, b):
+def _aplicar(sinal, a, b):
     try:
-        if operador == "+":
-            return a + b
-        if operador == "-":
-            return a - b
-        if operador == "*":
-            return a * b
-        if operador == "/":
-            return a / b
-        if operador == "//":
-            return a // b
-        if operador == "%":
-            return a % b
-        if operador == "==":
-            return a == b
-        if operador == "!=":
-            return a != b
-        if operador == "<":
-            return a < b
-        if operador == ">":
-            return a > b
-        if operador == "<=":
-            return a <= b
-        if operador == ">=":
-            return a >= b
+        resultado = CONTAS[sinal](a, b)
     except ZeroDivisionError:
-        raise ErroDeAlgoritmo("Não é possível dividir por zero.")
-    except TypeError:
-        raise ErroDeAlgoritmo(
-            f'Não dá para usar "{rotulo(operador)}" entre esses dois valores.'
-        )
-    raise ErroDeAlgoritmo(f'Operador desconhecido: "{operador}".')
+        raise ErroDeAlgoritmo("divisao_por_zero", sinal=rotulo(sinal)) from None
+    if abs(resultado) > LIMITE_NUMERO:
+        raise ErroDeAlgoritmo("numero_grande")
+    return resultado
 
 
 def _avaliar_nivel(tokens, variaveis, operadores, proximo_nivel):
     valor = proximo_nivel(tokens, variaveis)
     while tokens and tokens[0] in operadores:
-        operador = tokens.pop(0)
+        sinal = tokens.pop(0)
+        if not tokens or tokens[0] in CONTAS:
+            raise ErroDeAlgoritmo(
+                "conta_incompleta", lado="depois", sinal=rotulo(sinal)
+            )
         direita = proximo_nivel(tokens, variaveis)
-        valor = _aplicar(operador, valor, direita)
+        valor = _aplicar(sinal, valor, direita)
     return valor
 
 
 def _termo(tokens, variaveis):
-    if not tokens:
-        raise ErroDeAlgoritmo("Falta um valor no final da expressão.")
     return _valor_do_token(tokens.pop(0), variaveis)
 
 
@@ -121,16 +107,27 @@ def _soma(tokens, variaveis):
     return _avaliar_nivel(tokens, variaveis, ADITIVOS, _produto)
 
 
-def avaliar(tokens, variaveis):
-    """Avalia uma expressão já quebrada em tokens."""
+def avaliar(tokens, variaveis, bloco, linha):
+    """
+    Avalia uma expressão já quebrada em tokens. `bloco` é o comando que precisa
+    dela e `linha`, a posição dele, para o erro apontar o lugar certo.
+    """
     restante = list(tokens)
-    if not restante:
-        raise ErroDeAlgoritmo("Faltou a expressão depois do comando.")
-    valor = _avaliar_nivel(restante, variaveis, COMPARADORES, _soma)
-    if restante:
-        raise ErroDeAlgoritmo(
-            f'Sobrou o bloco "{rotulo(restante[0])}" no final da linha.'
-        )
+    try:
+        if not restante:
+            raise ErroDeAlgoritmo("espaco_vazio", bloco=rotulo(bloco))
+        valor = _avaliar_nivel(restante, variaveis, COMPARADORES, _soma)
+        if restante:
+            sobra = restante[0]
+            if sobra in PALAVRAS_DE_COMANDO:
+                raise ErroDeAlgoritmo("bloco_sobrando", bloco=rotulo(sobra))
+            antes = tokens[len(tokens) - len(restante) - 1]
+            raise ErroDeAlgoritmo(
+                "falta_sinal", antes=rotulo(antes), depois=rotulo(sobra)
+            )
+    except ErroDeAlgoritmo as erro:
+        erro.linha = linha
+        raise
     return valor
 
 
@@ -161,6 +158,9 @@ CONTROLE = {
     "fim enquanto",
 }
 
+# Peças que dão ordens e por isso não podem entrar numa conta
+PALAVRAS_DE_COMANDO = {"mostre", "vale", *" ".join(CONTROLE).split()}
+
 FECHADORES = {"fim", "fim se", "fim repita", "fim enquanto"}
 
 
@@ -179,31 +179,49 @@ def _limpar_expressao(tokens):
     return limpos
 
 
-def _fechar(linhas, posicao, abertura):
+def _fechar(linhas, posicao, abertos):
     """
-    Confere se o bloco foi fechado com o seu próprio fechador. Cada "fim" tem
-    uma função só: trocar um pelo outro é erro do algoritmo.
+    Confere se o último bloco aberto foi fechado com o seu próprio fechador.
+    Cada "fim" tem uma função só: trocar um pelo outro é erro do algoritmo.
     """
-    esperado = f"fim {abertura}"
+    abertura, linha = abertos[-1]
     atual = _separar(linhas[posicao])[0] if posicao < len(linhas) else ""
 
-    if atual == esperado:
+    if atual == f"fim {abertura}":
         return posicao + 1
+    if atual in ("senao", "senao se"):
+        raise ErroDeAlgoritmo("senao_sem_se", posicao, bloco=rotulo(atual))
 
-    abertura, esperado = abertura.upper(), esperado.upper()
-    if atual in ("", "fim"):
-        raise ErroDeAlgoritmo(
-            f'O "{abertura}" não foi fechado. Faltou o bloco "{esperado}".'
-        )
+    # Se o fechador encontrado é de um bloco de fora, o de dentro foi esquecido
+    de_fora = {f"fim {comando}" for comando, _ in abertos[:-1]}
+    if atual in ("", "fim") or atual in de_fora:
+        raise ErroDeAlgoritmo("falta_fechador", linha, abertura=rotulo(abertura))
     raise ErroDeAlgoritmo(
-        f'O "{abertura}" foi fechado com o bloco errado. '
-        f'Troque "{rotulo(atual)}" por "{esperado}".'
+        "fechador_trocado", posicao, abertura=rotulo(abertura), errado=rotulo(atual)
     )
 
 
-def montar(linhas, posicao=0, dentro_de=None):
+def _nome_da_variavel(tokens, posicao):
+    """Confere o espaço entre "FAÇA" e "VALER", que recebe uma variável só."""
+    if not tokens:
+        raise ErroDeAlgoritmo("falta_variavel", posicao)
+    nome = tokens[0]
+    if (
+        len(tokens) > 1
+        or nome.isdigit()
+        or nome in CONTAS
+        or nome in PALAVRAS_DE_COMANDO
+        or nome in ("verdadeiro", "falso")
+    ):
+        bloco = " ".join(rotulo(token) for token in tokens)
+        raise ErroDeAlgoritmo("variavel_errada", posicao, bloco=bloco)
+    return nome
+
+
+def montar(linhas, posicao=0, abertos=()):
     """
-    Transforma a lista de linhas numa árvore de comandos.
+    Transforma a lista de linhas numa árvore de comandos. `abertos` tem o
+    (comando, posição) de cada bloco que ainda não foi fechado.
     Devolve (lista_de_comandos, proxima_posicao).
     """
     comandos = []
@@ -213,66 +231,75 @@ def montar(linhas, posicao=0, dentro_de=None):
         comando, argumentos = _separar(linha)
 
         if comando in FECHADORES or comando in ("senao", "senao se"):
-            if dentro_de is None and comando in ("senao", "senao se"):
+            if not abertos and comando in ("senao", "senao se"):
                 posicao += 1  # bloco solto
                 continue
-            if dentro_de is None and comando != "fim":
-                abertura = comando.removeprefix("fim ").upper()
-                raise ErroDeAlgoritmo(
-                    f'Sobrou o bloco "{comando.upper()}": não há nenhum '
-                    f'"{abertura}" aberto para ele fechar.'
-                )
+            if not abertos and comando != "fim":
+                abertura = rotulo(comando.removeprefix("fim "))
+                raise ErroDeAlgoritmo("fechador_sobrando", posicao, abertura=abertura)
             return comandos, posicao
 
         if comando == "inicio":
             posicao += 1
             continue
 
-        if "vale" in linha.split():
-            variavel, expressao = linha.split("vale", 1)
-            nome = variavel.strip()
-            if not nome:
-                raise ErroDeAlgoritmo('Faltou a variável no bloco "FAÇA ... VALER".')
-            comandos.append(("atribuir", nome, _limpar_expressao(expressao.split())))
+        tokens = linha.split()
+        inicio = posicao
+
+        if "vale" in tokens:
+            meio = tokens.index("vale")
+            nome = _nome_da_variavel(tokens[:meio], posicao)
+            expressao = _limpar_expressao(tokens[meio + 1 :])
+            comandos.append(("atribuir", inicio, nome, expressao))
             posicao += 1
 
         elif comando == "mostre":
-            comandos.append(("mostrar", _limpar_expressao(argumentos)))
+            comandos.append(("mostrar", inicio, _limpar_expressao(argumentos)))
             posicao += 1
 
         elif comando == "se":
-            argumentos = _limpar_expressao(argumentos)
-            corpo, posicao = montar(linhas, posicao + 1, "se")
-            ramos = [(argumentos, corpo)]
+            dentro = (*abertos, ("se", inicio))
+            corpo, posicao = montar(linhas, posicao + 1, dentro)
+            ramos = [("se", inicio, _limpar_expressao(argumentos), corpo)]
             senao = None
 
             while posicao < len(linhas):
                 atual, args_atual = _separar(linhas[posicao])
-                if atual == "senao se":
-                    corpo, posicao = montar(linhas, posicao + 1, "se")
-                    ramos.append((_limpar_expressao(args_atual), corpo))
-                elif atual == "senao":
-                    senao, posicao = montar(linhas, posicao + 1, "se")
-                else:
+                if atual not in ("senao", "senao se"):
                     break
+                if senao is not None:
+                    raise ErroDeAlgoritmo(
+                        "depois_do_senao", posicao, bloco=rotulo(atual)
+                    )
+                ramo = posicao
+                corpo, posicao = montar(linhas, posicao + 1, dentro)
+                if atual == "senao":
+                    senao = corpo
+                else:
+                    ramos.append((atual, ramo, _limpar_expressao(args_atual), corpo))
 
-            posicao = _fechar(linhas, posicao, "se")
-            comandos.append(("se", ramos, senao))
+            posicao = _fechar(linhas, posicao, dentro)
+            comandos.append(("se", inicio, ramos, senao))
 
-        elif comando == "repita":
-            corpo, posicao = montar(linhas, posicao + 1, "repita")
-            posicao = _fechar(linhas, posicao, "repita")
-            comandos.append(("repita", _limpar_expressao(argumentos), corpo))
-
-        elif comando == "enquanto":
-            corpo, posicao = montar(linhas, posicao + 1, "enquanto")
-            posicao = _fechar(linhas, posicao, "enquanto")
-            comandos.append(("enquanto", _limpar_expressao(argumentos), corpo))
+        elif comando in ("repita", "enquanto"):
+            dentro = (*abertos, (comando, inicio))
+            corpo, posicao = montar(linhas, posicao + 1, dentro)
+            posicao = _fechar(linhas, posicao, dentro)
+            comandos.append((comando, inicio, _limpar_expressao(argumentos), corpo))
 
         else:
-            raise ErroDeAlgoritmo(f'Não entendi o bloco "{linha.strip()}".')
+            raise ErroDeAlgoritmo("bloco_desconhecido", posicao, bloco=linha.strip())
 
     return comandos, posicao
+
+
+def montar_algoritmo(pseudocode):
+    """Monta o algoritmo inteiro e confere se ele termina com o "fim"."""
+    linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
+    comandos, posicao = montar(linhas)
+    if posicao == len(linhas):
+        raise ErroDeAlgoritmo("falta_fim")
+    return comandos
 
 
 # --------------------------------------------------------------------------
@@ -285,17 +312,23 @@ class _Estado:
         self.variaveis = {}
         self.saida = []
         self.passos = 0
-        self.interrompido = False
 
     def passo(self):
         self.passos += 1
         if self.passos > LIMITE_PASSOS:
-            self.interrompido = True
-            raise _Interrompido()
+            raise _Interrompido
 
 
 class _Interrompido(Exception):
-    pass
+    """O limite de passos acabou. Guarda o laço aberto que deu mais voltas."""
+
+    voltas = 0
+    laco = ("repita", None)
+
+    def registrar(self, voltas, comando, linha):
+        if voltas > self.voltas:
+            self.voltas = voltas
+            self.laco = (comando, linha)
 
 
 def _formatar(valor):
@@ -308,52 +341,69 @@ def _formatar(valor):
     return str(valor)
 
 
+def _numero_de_vezes(expressao, variaveis, linha):
+    vezes = avaliar(expressao, variaveis, "repita", linha)
+    if isinstance(vezes, float) and vezes.is_integer():
+        return int(vezes)  # 8 / 2 dá 4.0, que é um número de vezes válido
+    if not isinstance(vezes, int):
+        # Vírgula, como na escola, e sem as casas todas de 10 / 3
+        texto = f"{vezes:.2f}".rstrip("0").replace(".", ",")
+        raise ErroDeAlgoritmo("vezes_quebradas", linha, vezes=texto)
+    return vezes
+
+
 def _executar(comandos, estado):
-    for comando in comandos:
+    for tipo, linha, *partes in comandos:
         estado.passo()
-        tipo = comando[0]
 
         if tipo == "atribuir":
-            _, nome, expressao = comando
-            estado.variaveis[nome] = avaliar(expressao, estado.variaveis)
+            nome, expressao = partes
+            valor = avaliar(expressao, estado.variaveis, "vale", linha)
+            estado.variaveis[nome] = valor
 
         elif tipo == "mostrar":
-            valor = avaliar(comando[1], estado.variaveis)
+            valor = avaliar(partes[0], estado.variaveis, "mostre", linha)
             if len(estado.saida) <= LIMITE_LINHAS_SAIDA:
                 estado.saida.append(_formatar(valor))
 
         elif tipo == "se":
-            _, ramos, senao = comando
-            for condicao, corpo in ramos:
-                if avaliar(condicao, estado.variaveis):
+            ramos, senao = partes
+            for comando, linha_do_ramo, condicao, corpo in ramos:
+                if avaliar(condicao, estado.variaveis, comando, linha_do_ramo):
                     _executar(corpo, estado)
                     break
             else:
                 if senao is not None:
                     _executar(senao, estado)
 
-        elif tipo == "repita":
-            _, quantidade, corpo = comando
-            vezes = avaliar(quantidade, estado.variaveis)
-            if isinstance(vezes, float) and vezes.is_integer():
-                vezes = int(vezes)  # 8 / 2 dá 4.0, que é um número de vezes válido
-            if not isinstance(vezes, int):
-                raise ErroDeAlgoritmo('O "REPITA" precisa de um número de vezes.')
-            for _ in range(max(vezes, 0)):
-                estado.passo()
-                _executar(corpo, estado)
+        else:
+            _repetir(tipo, linha, *partes, estado)
 
-        elif tipo == "enquanto":
-            _, condicao, corpo = comando
-            while avaliar(condicao, estado.variaveis):
-                estado.passo()
-                _executar(corpo, estado)
+
+def _repetir(tipo, linha, expressao, corpo, estado):
+    voltas = 0
+    if tipo == "repita":
+        vezes = _numero_de_vezes(expressao, estado.variaveis, linha)
+
+    def continua():
+        if tipo == "repita":
+            return voltas < vezes
+        return avaliar(expressao, estado.variaveis, "enquanto", linha)
+
+    try:
+        while continua():
+            voltas += 1
+            estado.passo()
+            _executar(corpo, estado)
+    except _Interrompido as interrupcao:
+        interrupcao.registrar(voltas, tipo, linha)
+        raise
 
 
 def bem_montado(pseudocode):
     """Diz se os blocos formam um algoritmo, sem executá-lo."""
     try:
-        montar([l.strip() for l in pseudocode.split("\n") if l.strip()])
+        montar_algoritmo(pseudocode)
     except ErroDeAlgoritmo:
         return False
     return True
@@ -361,26 +411,23 @@ def bem_montado(pseudocode):
 
 def execute(pseudocode):
     """
-    Executa o pseudocódigo. Devolve (saida, erro).
-    Só um dos dois vem preenchido.
+    Executa o pseudocódigo. Devolve (saida, erro), em que `erro` é um
+    ErroDeAlgoritmo ou None. Só o laço infinito traz os dois: o começo da saída
+    ajuda a ver o que se repetia.
     """
-    linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
-    if not linhas:
-        return "", "Nenhum bloco foi reconhecido na foto."
-
     estado = _Estado()
 
     try:
-        comandos, _ = montar(linhas)
-        _executar(comandos, estado)
-    except _Interrompido:
+        _executar(montar_algoritmo(pseudocode), estado)
+    except _Interrompido as interrupcao:
+        comando, linha = interrupcao.laco
+        codigo = "laco_infinito" if comando == "enquanto" else "voltas_demais"
         texto = "\n".join(estado.saida[:8])
-        aviso = "O algoritmo não parou sozinho - parece um laço infinito."
-        return (texto + "\n..." if texto else ""), aviso
+        return (texto + "\n..." if texto else ""), ErroDeAlgoritmo(codigo, linha)
     except ErroDeAlgoritmo as erro:
-        return "", str(erro)
+        return "", erro
     except RecursionError:
-        return "", "O algoritmo ficou fundo demais e precisou ser interrompido."
+        return "", ErroDeAlgoritmo("blocos_demais_dentro")
 
     if len(estado.saida) > LIMITE_LINHAS_SAIDA:
         return "\n".join(estado.saida[:LIMITE_LINHAS_SAIDA]) + "\n...", None

@@ -26,7 +26,8 @@ O repositório contém duas superfícies de uso:
 - Reconstrução e indentação do pseudocódigo.
 - Conversão do pseudocódigo reconhecido para Python.
 - Interpretação do algoritmo com limite de passos e limite de saída.
-- Mensagens de erro em português para algoritmos incompletos ou inválidos.
+- Erros explicados para o aluno: o que aconteceu, por que, como consertar e um
+  exemplo certo, com a linha do problema marcada.
 - Upload de imagem pelo navegador, preview, visualização ampliada e cópia dos
   resultados.
 - Materiais PDF para impressão dos blocos e exercícios de lógica.
@@ -51,7 +52,7 @@ algoritmo-fisico/
 │   ├── blocks.json                # Mapeamento dos IDs ArUco
 │   ├── blocks.pdf                 # Blocos físicos para impressão
 │   ├── problems.pdf               # 30 problemas de lógica para os alunos
-│   ├── answers.pdf                # Gabarito do professor
+│   ├── gabarito.pdf               # Gabarito do professor
 │   ├── generator.py               # Geração dos marcadores
 │   ├── pdf.py                     # Desenho do blocks.pdf
 │   ├── problems.py                # Problemas, soluções e seus PDFs
@@ -60,6 +61,7 @@ algoritmo-fisico/
 │   └── arucos/                    # PNGs dos marcadores gerados
 ├── core/
 │   ├── converter.py               # Limpeza e conversão para Python
+│   ├── errors.py                  # Explicações de erro mostradas aos alunos
 │   ├── interpreter.py             # Interpretador seguro do pseudocódigo
 │   ├── labels.py                  # Texto impresso em cada bloco
 │   ├── pipeline.py                # Entrada única do processamento
@@ -83,7 +85,9 @@ algoritmo-fisico/
 │       └── components/            # Componentes React
 │           ├── ActionButton.jsx
 │           ├── Backdrop.jsx
+│           ├── CodeLines.jsx
 │           ├── CodePanel.jsx
+│           ├── ErrorPanel.jsx
 │           ├── GlassToggle.jsx
 │           └── ZoomDialog.jsx
 ├── site/                          # Site já compilado, servido pelo main.py
@@ -146,11 +150,14 @@ Formatos aceitos: JPG, JPEG, PNG, BMP e WEBP. A resposta contém:
   "pseudocode": "texto reconhecido",
   "python": "código Python convertido",
   "output": "saída da execução",
-  "error": null
+  "error": null,
+  "help": null
 }
 ```
 
-Quando ocorre uma falha, `error` contém a mensagem em português. A
+Quando há um erro, `error` traz o título dele e `help`, a explicação para o
+aluno: `why` (por que acontece), `fix` (como consertar), `example` (um algoritmo
+certo) e `line` (a linha do pseudocódigo, contando de 1, ou `null`). A
 documentação interativa fica em `http://localhost:8000/docs`.
 
 ## Alterando o site
@@ -198,8 +205,8 @@ As fontes ficam em `frontend/public/`, para o site funcionar sem internet:
 3. `core.converter` limpa o texto e gera o pseudocódigo indentado e o Python.
 4. `core.interpreter` monta a árvore de comandos e interpreta o algoritmo sem
    executar texto arbitrário via `exec`.
-5. `core.pipeline` padroniza a resposta com `pseudocode`, `python`, `output` e
-   `error`.
+5. `core.pipeline` padroniza a resposta com `pseudocode`, `python`, `output`,
+   `error` e `help`.
 
 O interpretador suporta variáveis, expressões aritméticas, comparadores,
 condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
@@ -207,7 +214,11 @@ condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
 
 Cada bloco de fechamento tem uma função só: `fim se` fecha o `se`, `fim repita`
 fecha o `repita`, `fim enquanto` fecha o `enquanto` e `fim` encerra o algoritmo.
-Trocar, esquecer ou deixar sobrar um deles gera uma mensagem de erro.
+Trocar, esquecer ou deixar sobrar um deles gera uma explicação de erro.
+
+As explicações ficam todas em `core/errors.py`, separadas do resto do código, e
+podem ser reescritas para a idade da turma. Os testes executam os exemplos delas
+para garantir que funcionam.
 
 ## Testes
 
@@ -250,7 +261,7 @@ uv run blocks/pdf.py
 ```
 
 `blocks/problems.pdf` contém 30 problemas em ordem de dificuldade, e
-`blocks/answers.pdf` traz uma solução de cada um montada com as peças. Um kit
+`blocks/gabarito.pdf` traz uma solução de cada um montada com as peças. Um kit
 basta para montar qualquer uma delas. Para mudar os problemas, edite
 `blocks/problems.py` e gere os dois arquivos de novo:
 

@@ -3,6 +3,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "blocks"), str(ROOT / "tests")]
@@ -12,12 +13,22 @@ import problems
 from core_multiple import KIT_ANTIGO, ler
 
 from core import converter, interpreter, pipeline, reader
+from core.errors import ERROS, EXEMPLO_ESPACO, EXEMPLO_FECHADOR, ErroDeAlgoritmo
 
 
 def rodar(*linhas):
     """Devolve (saida, erro, python) do algoritmo entre "inicio" e "fim"."""
     texto = converter.clean("\n".join(["inicio", *linhas, "fim"]))
-    return *interpreter.execute(texto), converter.to_python(texto)
+    saida, erro = interpreter.execute(texto)
+    explicacao = f"{erro.titulo}. {erro.conserto}" if erro else None
+    return saida, explicacao, converter.to_python(texto)
+
+
+def erro_de(*linhas):
+    """Devolve (código do erro, linha apontada), contando do "inicio" = 0."""
+    texto = converter.clean("\n".join(["inicio", *linhas]))
+    erro = interpreter.execute(texto)[1]
+    return erro and (erro.codigo, erro.linha)
 
 
 class TestFotos(unittest.TestCase):
@@ -122,6 +133,76 @@ class TestFechadores(unittest.TestCase):
         self.assertEqual(resultado["python"], "")
 
 
+class TestExplicacoes(unittest.TestCase):
+    """O erro certo, na linha certa, com um exemplo que funciona."""
+
+    CASOS = (
+        ("falta_fim", None, ["mostre 9"]),
+        ("falta_fechador", 1, ["repita 3", "mostre 9", "fim"]),
+        ("falta_fechador", 1, ["repita 3", "mostre 9"]),
+        # O "fim repita" está certo: quem falta é o "fim se" de dentro
+        ("falta_fechador", 2, ["repita 3", "se 1", "mostre 9", "fim repita", "fim"]),
+        ("fechador_trocado", 3, ["repita 3", "mostre 9", "fim enquanto", "fim"]),
+        ("fechador_sobrando", 2, ["mostre 9", "fim se", "fim"]),
+        ("senao_sem_se", 2, ["repita 3", "senao", "fim repita", "fim"]),
+        ("depois_do_senao", 3, ["se 1", "senao", "senao", "fim se", "fim"]),
+        ("depois_do_senao", 3, ["se 1", "senao", "senao se 1", "fim se", "fim"]),
+        ("falta_variavel", 1, ["vale 3", "fim"]),
+        ("variavel_errada", 1, ["3 vale 5", "fim"]),
+        ("variavel_errada", 1, ["mostre valor vale 5", "fim"]),
+        ("espaco_vazio", 1, ["mostre", "fim"]),
+        ("espaco_vazio", 1, ["valor vale", "fim"]),
+        ("espaco_vazio", 1, ["enquanto", "fim enquanto", "fim"]),
+        ("espaco_vazio", 2, ["se 0", "senao se", "fim se", "fim"]),
+        ("conta_incompleta", 1, ["mostre + 3", "fim"]),
+        ("conta_incompleta", 1, ["mostre 3 +", "fim"]),
+        ("conta_incompleta", 1, ["mostre 3 + * 2", "fim"]),
+        ("falta_sinal", 1, ["mostre 3 2", "fim"]),
+        ("bloco_sobrando", 1, ["mostre 3 mostre 2", "fim"]),
+        ("variavel_sem_valor", 1, ["mostre valor", "fim"]),
+        ("divisao_por_zero", 1, ["mostre 8 % 0", "fim"]),
+        ("vezes_quebradas", 1, ["repita 7 / 2", "fim repita", "fim"]),
+    )
+
+    def test_cada_erro_aponta_a_sua_linha(self):
+        for codigo, linha, linhas in self.CASOS:
+            with self.subTest(linhas):
+                self.assertEqual(erro_de(*linhas), (codigo, linha))
+
+    def test_laco_infinito_aponta_o_laco_que_nao_para(self):
+        dentro = ["enquanto 1", "repita 20", "valor vale 1", "fim repita"]
+        self.assertEqual(erro_de(*dentro, "fim enquanto", "fim"), ("laco_infinito", 1))
+        fora = ["repita 20", "enquanto 1", "valor vale 1", "fim enquanto"]
+        self.assertEqual(erro_de(*fora, "fim repita", "fim"), ("laco_infinito", 2))
+        muitos = [*["repita 20 * 20"] * 3, "valor vale 1", *["fim repita"] * 3]
+        self.assertEqual(erro_de(*muitos, "fim")[0], "voltas_demais")
+
+    def test_exemplos_funcionam(self):
+        exemplos = {erro.exemplo for erro in ERROS.values() if "{" not in erro.exemplo}
+        exemplos |= {*EXEMPLO_ESPACO.values(), *EXEMPLO_FECHADOR.values()}
+        exemplos.add(
+            ErroDeAlgoritmo("variavel_sem_valor", bloco="", variavel="resto").exemplo
+        )
+        for exemplo in filter(None, exemplos):
+            with self.subTest(exemplo):
+                saida, erro = interpreter.execute(f"inicio\n{exemplo}\nfim")
+                self.assertIsNone(erro)
+                self.assertTrue(saida)
+
+    def test_linha_da_tela_mesmo_sem_o_inicio_na_foto(self):
+        for inicio in ("inicio\n", ""):
+            texto = f"{inicio}mostre valor\nfim"
+            with (
+                self.subTest(texto),
+                mock.patch.object(reader, "read_blocks", return_value=texto),
+            ):
+                resultado = pipeline.process_image(None)
+                tela = resultado["pseudocode"].split("\n")
+                self.assertEqual(
+                    tela[resultado["help"]["line"] - 1].strip(), "DIGA VALOR"
+                )
+
+
 class TestTextoDosBlocos(unittest.TestCase):
     """A tela mostra as palavras em caixa alta, como nas peças."""
 
@@ -181,7 +262,7 @@ class TestAlgoritmos(unittest.TestCase):
 
     def test_laco_infinito_para(self):
         _, erro, _ = rodar("enquanto verdadeiro", "mostre 1", "fim enquanto")
-        self.assertIn("laço infinito", erro)
+        self.assertIn("não parou de repetir", erro)
 
     def test_repita_aceita_resultado_de_divisao(self):
         self.assertEqual(rodar("repita 8 / 4", "mostre 1", "fim repita")[0], "1\n1")

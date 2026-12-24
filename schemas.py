@@ -1,12 +1,28 @@
 from pydantic import BaseModel, Field
 
 
+class ErrorHelp(BaseModel):
+    """Explicação do erro, escrita para o aluno."""
+
+    why: str = Field(description="Por que isso é um erro.")
+    fix: str = Field(description="O que mudar nas peças para consertar.")
+    example: str = Field(
+        description="Pseudocódigo de um algoritmo certo, ou vazio se não houver."
+    )
+    line: int | None = Field(
+        description=(
+            "Linha do pseudocódigo em que está o erro, contando a partir de 1. "
+            "É nulo quando o erro não é de uma linha específica."
+        )
+    )
+
+
 class ConversionResponse(BaseModel):
     """Resultado do reconhecimento, conversão e execução do algoritmo."""
 
     pseudocode: str | None = Field(
         description="Pseudocódigo reconhecido e formatado a partir da imagem.",
-        examples=["inicio\n  mostre 1\nfim"],
+        examples=["INÍCIO\n  DIGA 1\nFIM"],
     )
     python: str | None = Field(
         description="Código Python gerado a partir do pseudocódigo reconhecido.",
@@ -19,10 +35,14 @@ class ConversionResponse(BaseModel):
     error: str | None = Field(
         default=None,
         description=(
-            "Mensagem de erro do processamento. É nulo quando o algoritmo "
+            "Título do erro encontrado. É nulo quando o algoritmo "
             "é processado com sucesso."
         ),
-        examples=[None, "O algoritmo rodou, mas não mostrou nada."],
+        examples=[None, "O algoritmo rodou, mas não mostrou nada"],
+    )
+    help: ErrorHelp | None = Field(
+        default=None,
+        description="Explicação do erro. É nulo quando não há erro.",
     )
 
 

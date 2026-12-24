@@ -5,6 +5,7 @@ import { copyToClipboard } from './clipboard'
 import { ActionButton } from './components/ActionButton'
 import { Backdrop } from './components/Backdrop'
 import { CodePanel } from './components/CodePanel'
+import { ErrorPanel } from './components/ErrorPanel'
 import { GlassToggle } from './components/GlassToggle'
 import { ZoomDialog } from './components/ZoomDialog'
 
@@ -38,7 +39,10 @@ export default function App() {
     setImage(URL.createObjectURL(file))
     setResult(null)
     setLoading(true)
-    setResult(await convertImage(file))
+    const converted = await convertImage(file)
+    // A linha com erro só é marcada no pseudocódigo
+    if (converted.help?.line) setLanguage('pseudocode')
+    setResult(converted)
     setLoading(false)
   }
 
@@ -117,10 +121,7 @@ export default function App() {
         )}
 
         {result?.error && (
-          <section className="panel error">
-            <h2>Atenção</h2>
-            <p>{result.error}</p>
-          </section>
+          <ErrorPanel title={result.error} help={result.help} />
         )}
 
         {result?.output && (
@@ -144,6 +145,9 @@ export default function App() {
               />
             }
             value={result[language]}
+            errorLine={
+              language === 'pseudocode' ? result.help?.line : undefined
+            }
             placeholder="O Python aparece aqui quando o algoritmo estiver completo."
             onCopy={copyText}
           />

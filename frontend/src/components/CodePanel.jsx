@@ -1,6 +1,14 @@
 import { MdContentCopy } from 'react-icons/md'
+import { CodeLines } from './CodeLines'
 
-export function CodePanel({ header, value, placeholder, onCopy, variant }) {
+export function CodePanel({
+  header,
+  value,
+  placeholder,
+  onCopy,
+  variant,
+  errorLine
+}) {
   return (
     <section className={`panel ${variant}`}>
       <header className="panel-header">
@@ -18,16 +26,7 @@ export function CodePanel({ header, value, placeholder, onCopy, variant }) {
       </header>
       {value ? (
         <pre className="code-content">
-          {value.split('\n').map((line, index) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: as linhas não mudam de lugar
-              key={index}
-              className="code-line"
-              style={{ '--indent': line.search(/\S|$/) }}
-            >
-              {line.trimStart()}
-            </span>
-          ))}
+          <CodeLines value={value} errorLine={errorLine} />
         </pre>
       ) : (
         <p className="placeholder">{placeholder}</p>

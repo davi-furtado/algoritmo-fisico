@@ -87,7 +87,8 @@ async def convert(
             - `output`: Saída de texto gerada pela execução do código Python.
             - `pseudocode`: Pseudocódigo formatado e indentado.
             - `python`: Código-fonte traduzido em Python.
-            - `error`: Mensagem de erro do processamento, quando aplicável.
+            - `error`: Título do erro, quando houver.
+            - `help`: Explicação do erro, com o porquê, o conserto e um exemplo.
     """
     content_type = (file.content_type or "").lower()
     supported_types = {

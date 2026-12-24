@@ -139,19 +139,18 @@ def como_impresso(linha):
 
 
 def indent_pseudocode(pseudocode):
-    """Aplica o recuo visual ao pseudocódigo. Garante 'inicio' e 'fim'."""
+    """Aplica o recuo visual ao pseudocódigo. Garante o 'inicio'."""
     linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
     if not linhas:
         return ""
 
     if linhas[0] != "inicio":
         linhas.insert(0, "inicio")
-    if linhas[-1] != "fim":
-        linhas.append("fim")
 
     niveis = indentation_levels(linhas)
-    # O último "fim" fecha o algoritmo inteiro, mesmo se faltou fechar algum bloco
-    niveis[-1] = 0
+    # O "fim" fecha o algoritmo inteiro, mesmo se faltou fechar algum bloco
+    if linhas[-1] == "fim":
+        niveis[-1] = 0
     return "\n".join(
         " " * (n * RECUO_PSEUDO) + como_impresso(l) for l, n in zip(linhas, niveis)
     )

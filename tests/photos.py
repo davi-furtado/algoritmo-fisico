@@ -41,6 +41,7 @@ EXTRAS = {
     "laco-infinito": (["enquanto 20 != 3", "mostre 4", "fim enquanto"], [], 0),
     "divisao-por-zero": (["mostre 8 / 0"], [], 0),
     "sem-mostre": (["valor vale 9"], [], 0),
+    "sem-fim": (["valor vale 9", "mostre valor"], [], 0),
 }
 
 
@@ -144,7 +145,9 @@ def cenas():
         nome = f"{numero:02}-{nome_de_arquivo(problema.titulo)}.jpeg"
         yield nome, (problema.linhas, numero)
     for semente, (nome, (linhas, soltas, giro)) in enumerate(EXTRAS.items(), 100):
-        inteiro = ["inicio", *linhas, "fim"]
+        inteiro = ["inicio", *linhas]
+        if nome != "sem-fim":
+            inteiro.append("fim")
         yield f"extra-{nome}.jpeg", (inteiro, semente, soltas, giro)
 
 

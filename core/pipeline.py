@@ -8,11 +8,15 @@ mudam juntas.
 """
 
 import ast
+import logging
 
 import cv2
 import numpy as np
 
 from . import converter, interpreter, reader
+from .errors import ErroDeAlgoritmo
+
+logger = logging.getLogger(__name__)
 
 
 def _python_valido(codigo):
@@ -24,83 +28,73 @@ def _python_valido(codigo):
     return True
 
 
-def process_image(image, blocos=reader.BLOCOS) -> dict[str, str | None]:
+def _resultado(erro=None, clean="", python="", output=""):
+    ajuda = None
+    if erro:
+        # O pseudocódigo da tela ganha um "INÍCIO" quando ele não está na foto
+        deslocamento = 1 if clean.startswith("inicio") else 2
+        exemplo = f"inicio\n{erro.exemplo}\nfim" if erro.exemplo else ""
+        ajuda = {
+            "why": erro.porque,
+            "fix": erro.conserto,
+            "example": converter.indent_pseudocode(exemplo),
+            "line": None if erro.linha is None else erro.linha + deslocamento,
+        }
+    return {
+        "pseudocode": converter.indent_pseudocode(clean),
+        "python": python,
+        "output": output,
+        "error": erro.titulo if erro else None,
+        "help": ajuda,
+    }
+
+
+def process_image(image, blocos=reader.BLOCOS) -> dict:
     """
     Recebe uma imagem do OpenCV e devolve um dicionário com:
-      pseudocode, python, output, error
+      pseudocode, python, output, error, help
     """
-    result = {"pseudocode": "", "python": "", "output": "", "error": None}
-
     try:
         raw = reader.read_blocks(image, blocos)
     except reader.KitAntigo:
-        result["error"] = (
-            "As peças da foto são de um kit antigo, que não é mais lido. "
-            "Imprima o kit atual (blocks/blocks.pdf)."
-        )
-        return result
-    except (cv2.error, IndexError, TypeError, ValueError) as error:
-        result["error"] = f"Não consegui analisar a foto. ({error})"
-        return result
+        return _resultado(ErroDeAlgoritmo("kit_antigo"))
+    except (cv2.error, IndexError, TypeError, ValueError):
+        logger.exception("Falha ao analisar a foto")
+        return _resultado(ErroDeAlgoritmo("foto_nao_analisada"))
 
     if not raw or not raw.strip():
-        result["error"] = (
-            "Nenhum bloco foi encontrado na foto. Tente de novo com mais luz "
-            "e enquadrando o algoritmo inteiro."
-        )
-        return result
+        return _resultado(ErroDeAlgoritmo("nenhum_bloco"))
 
     clean = converter.clean(raw)
+    if not set(clean.split("\n")) - {"", "inicio", "fim"}:
+        return _resultado(ErroDeAlgoritmo("sem_algoritmo"), clean)
 
-    if not clean.strip():
-        result["error"] = (
-            "Encontrei blocos na foto, mas eles não formam um algoritmo. "
-            "Verifique se o 'INÍCIO' e o 'FIM' estão na foto."
-        )
-        return result
-
-    result["pseudocode"] = converter.indent_pseudocode(clean)
     python = converter.to_python(clean)
-    completo = interpreter.bem_montado(clean) and _python_valido(python)
-    result["python"] = python if completo else ""
+    if not (interpreter.bem_montado(clean) and _python_valido(python)):
+        python = ""
 
-    output, error = interpreter.execute(clean)
-    result["output"] = output
-    result["error"] = error
+    output, erro = interpreter.execute(clean)
 
     # Algoritmo que roda mas não mostra nada quase sempre é foto incompleta ou
     # bloco "mostre" faltando. Silenciar isso confunde mais do que ajuda.
-    if not error and not output.strip():
-        result["error"] = (
-            "O algoritmo rodou, mas não mostrou nada. "
-            'Faltou o bloco "DIGA" ou algum bloco ficou fora da foto?'
-        )
+    if not erro and not output.strip():
+        erro = ErroDeAlgoritmo("nada_mostrado")
 
-    return result
+    return _resultado(erro, clean, python, output)
 
 
-def process_file(path, blocos=reader.BLOCOS) -> dict[str, str | None]:
+def process_file(path, blocos=reader.BLOCOS) -> dict:
     """Mesma coisa, a partir de um caminho de arquivo."""
     image = cv2.imread(path)
     if image is None:
-        return {
-            "pseudocode": "",
-            "python": "",
-            "output": "",
-            "error": "Não consegui abrir essa imagem.",
-        }
+        return _resultado(ErroDeAlgoritmo("imagem_invalida"))
     return process_image(image, blocos)
 
 
-def process_bytes(data):
+def process_bytes(data) -> dict:
     """Mesma coisa, a partir dos bytes da imagem (útil no app e na API)."""
     array = np.frombuffer(data, dtype=np.uint8)
     image = cv2.imdecode(array, cv2.IMREAD_COLOR)
     if image is None:
-        return {
-            "pseudocode": "",
-            "python": "",
-            "output": "",
-            "error": "Não consegui abrir essa imagem.",
-        }
+        return _resultado(ErroDeAlgoritmo("imagem_invalida"))
     return process_image(image)
