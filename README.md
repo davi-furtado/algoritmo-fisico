@@ -41,6 +41,7 @@ fontes do aplicativo e, por isso, estão omitidos da representação abaixo.
 
 ```text
 algoritmo-fisico/
+├── .editorconfig
 ├── .gitignore
 ├── .python-version
 ├── LICENSE
@@ -61,6 +62,7 @@ algoritmo-fisico/
 │   ├── fonts/                     # Fonte dos enunciados (Lexend)
 │   └── arucos/                    # PNGs dos marcadores gerados
 ├── core/
+│   ├── __init__.py                # Torna core/ um pacote Python
 │   ├── converter.py               # Limpeza e conversão para Python
 │   ├── errors.py                  # Explicações de erro mostradas aos alunos
 │   ├── interpreter.py             # Interpretador seguro do pseudocódigo
@@ -72,6 +74,7 @@ algoritmo-fisico/
 │   └── generate.py                # Geração do documento acima
 ├── frontend/
 │   ├── .gitignore
+│   ├── biome.json                 # Configuração do Biome
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
@@ -109,6 +112,7 @@ algoritmo-fisico/
     ├── test_api.py                # Teste de integração da API com o site
     ├── test_blocks.py             # Testes automáticos do kit de blocos
     ├── test_core.py               # Testes automáticos do núcleo
+    ├── test_docs.py               # Confere se erros-e-cores.md está em dia
     └── results.json               # Resultados esperados ou registrados
 ```
 
@@ -251,8 +255,9 @@ Todos os erros e as cores usadas no código estão documentados em
 uv run python -m unittest discover tests
 ```
 
-Os testes conferem a API com o site, o kit de blocos, a solução dos 30 problemas
-e as regras do interpretador, e comparam a leitura das fotos de `pics/` com
+Os testes conferem a API com o site, o kit de blocos, a solução dos 30 problemas,
+as regras do interpretador e se a documentação de erros e cores está em dia
+(`docs/erros-e-cores.md`; para atualizá-la, rode `uv run docs/generate.py`), e comparam a leitura das fotos de `pics/` com
 `tests/results.json`. Quando uma mudança no resultado for
 intencional, atualize esse arquivo com `uv run tests/core_multiple.py`.
 
@@ -278,7 +283,8 @@ uv run python blocks/generator.py
 
 `blocks/blocks.pdf` contém um kit de blocos em 6 folhas. Imprima em A4, deitado,
 no tamanho real (100%), de preferência em papel grosso ou plastificado. As
-menores peças medem 36 × 20 mm; para um kit ainda maior, imprima em A3 com 141%. As cores, os textos e a quantidade de cada peça ficam em
+menores peças medem 36 × 20 mm; para um kit ainda maior, imprima em A3 com
+141%. As cores, os textos e a quantidade de cada peça ficam em
 `blocks/pdf.py`; depois de alterar, gere o arquivo de novo:
 
 ```powershell
