@@ -195,6 +195,10 @@ O interpretador suporta variáveis, expressões aritméticas, comparadores,
 condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
 (`enquanto`), de acordo com os blocos definidos em `core/blocks.json`.
 
+Cada bloco de fechamento tem uma função só: `fim se` fecha o `se`, `fim repita`
+fecha o `repita`, `fim enquanto` fecha o `enquanto` e `fim` encerra o algoritmo.
+Trocar, esquecer ou deixar sobrar um deles gera uma mensagem de erro.
+
 ## Testes
 
 ```powershell

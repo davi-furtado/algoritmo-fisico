@@ -66,15 +66,49 @@ class TestLeitura(unittest.TestCase):
             self.assertEqual(reader.read_blocks(imagem), esperado)
 
 
+class TestFechadores(unittest.TestCase):
+    """Cada "fim" fecha só o seu próprio bloco."""
+
+    ABERTURAS = ("se", "repita", "enquanto")
+
+    def test_fechador_certo(self):
+        for abertura in self.ABERTURAS:
+            with self.subTest(abertura):
+                condicao = "1" if abertura != "enquanto" else "falso"
+                _, erro, _ = rodar(f"{abertura} {condicao}", f"fim {abertura}")
+                self.assertIsNone(erro)
+
+    def test_fechador_trocado_da_erro(self):
+        for abertura in self.ABERTURAS:
+            for outro in self.ABERTURAS:
+                if outro == abertura:
+                    continue
+                with self.subTest(abertura=abertura, fechador=outro):
+                    saida, erro, _ = rodar(f"{abertura} 1", "mostre 9", f"fim {outro}")
+                    self.assertEqual(saida, "")
+                    self.assertIn(f'Troque "FIM {outro.upper()}"', erro)
+                    self.assertIn(f'por "FIM {abertura.upper()}"', erro)
+
+    def test_fim_simples_nao_fecha_outros_blocos(self):
+        for abertura in self.ABERTURAS:
+            with self.subTest(abertura):
+                saida, erro, _ = rodar(f"{abertura} 1", "mostre 9")
+                self.assertEqual(saida, "")
+                self.assertIn(f'Faltou o bloco "FIM {abertura.upper()}"', erro)
+
+    def test_fechador_sobrando_da_erro(self):
+        saida, erro, _ = rodar("mostre 9", "fim enquanto")
+        self.assertEqual(saida, "")
+        self.assertIn('Sobrou o bloco "FIM ENQUANTO"', erro)
+
+    def test_python_nao_aparece_se_o_fechador_estiver_errado(self):
+        # Img-10 tem um "REPITA" sem "FIM REPITA"
+        resultado = pipeline.process_file(ROOT / "pics" / "Img-10.jpeg")
+        self.assertIn('Faltou o bloco "FIM REPITA"', resultado["error"])
+        self.assertEqual(resultado["python"], "")
+
+
 class TestAlgoritmos(unittest.TestCase):
-    def test_fechador_de_laco_trocado(self):
-        saida, erro, python = rodar("repita 2", "mostre 9", "fim enquanto", "mostre 5")
-        self.assertEqual((saida, erro), ("9\n9\n5", None))
-        ast.parse(python)
-
-    def test_laco_fechado_com_fim_se_da_erro(self):
-        self.assertIn("fim repita", rodar("repita 2", "mostre 9", "fim se")[1])
-
     def test_resto_e_divisao_inteira(self):
         self.assertEqual(rodar("mostre 7 % 3", "mostre 7 // 3")[0], "1\n2")
 
@@ -97,14 +131,8 @@ class TestAlgoritmos(unittest.TestCase):
         _, _, python = rodar("se 1 == 1", "fim se", "mostre 1")
         self.assertEqual(python, "if 1 == 1:\n    pass\nprint(1)")
 
-    def test_fim_generico_fecha_so_o_bloco_de_dentro(self):
-        self.assertEqual(rodar("repita 2", "mostre 9", "fim", "mostre 5")[0], "9\n9\n5")
-
-    def test_ultimo_fim_fecha_tudo(self):
-        self.assertEqual(rodar("repita 2", "repita 2", "mostre 9")[0], "9\n9\n9\n9")
-
     def test_blocos_soltos_sao_ignorados(self):
-        saida, erro, python = rodar("mostre 9 senao se", "fim enquanto")
+        saida, erro, python = rodar("mostre 9 senao se")
         self.assertEqual((saida, erro, python), ("9", None, "print(9)"))
 
     def test_numero_gigante_nao_trava(self):

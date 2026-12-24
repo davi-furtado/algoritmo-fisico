@@ -155,6 +155,9 @@ CONTROLE = {
     "fim enquanto",
 }
 
+# Como o bloco aparece impresso, quando não é só passar para maiúsculas
+NOMES = {"senao": "SENÃO", "senao se": "SENÃO SE"}
+
 FECHADORES = {"fim", "fim se", "fim repita", "fim enquanto"}
 
 
@@ -173,39 +176,32 @@ def _limpar_expressao(tokens):
     return limpos
 
 
-def _fechar(linhas, posicao, esperado, abertura):
+def _fechar(linhas, posicao, abertura):
     """
-    Confere se o bloco foi fechado. Aceita o fechador certo ("fim repita") ou
-    o "fim" genérico. No caso do "fim", a linha NÃO é consumida: ela precisa
-    continuar visível para os blocos de fora se fecharem também.
+    Confere se o bloco foi fechado com o seu próprio fechador. Cada "fim" tem
+    uma função só: trocar um pelo outro é erro do algoritmo.
     """
-    if posicao >= len(linhas):
-        raise ErroDeAlgoritmo(
-            f'O "{abertura}" foi aberto mas nunca fechado. '
-            f'Faltou o bloco "{esperado}" na foto.'
-        )
-
-    atual = _separar(linhas[posicao])[0]
+    esperado = f"fim {abertura}"
+    atual = _separar(linhas[posicao])[0] if posicao < len(linhas) else ""
 
     if atual == esperado:
         return posicao + 1
-    if atual == "fim":
-        # Havendo outro "fim" adiante, este fecha só o bloco de dentro.
-        return posicao + 1 if "fim" in linhas[posicao + 1 :] else posicao
 
-    raise ErroDeAlgoritmo(f'Faltou o bloco "{esperado}" para fechar o "{abertura}".')
+    abertura, esperado = abertura.upper(), esperado.upper()
+    if atual in ("", "fim"):
+        raise ErroDeAlgoritmo(
+            f'O "{abertura}" não foi fechado. Faltou o bloco "{esperado}".'
+        )
+    raise ErroDeAlgoritmo(
+        f'O "{abertura}" foi fechado com o bloco errado. '
+        f'Troque "{NOMES.get(atual, atual.upper())}" por "{esperado}".'
+    )
 
 
 def montar(linhas, posicao=0, dentro_de=None):
     """
     Transforma a lista de linhas numa árvore de comandos.
     Devolve (lista_de_comandos, proxima_posicao).
-
-    O último "fim" é tolerante: fecha qualquer bloco que ainda esteja aberto.
-    Isso porque, na prática, as crianças fecham o algoritmo inteiro com um
-    único bloco "fim" em vez de usar "fim repita" e depois "fim". Quando um
-    bloco interno se fecha com o último "fim", ele não consome a linha, deixando que
-    os blocos de fora se fechem também, em cascata.
     """
     comandos = []
 
@@ -214,10 +210,15 @@ def montar(linhas, posicao=0, dentro_de=None):
         comando, argumentos = _separar(linha)
 
         if comando in FECHADORES or comando in ("senao", "senao se"):
-            if dentro_de is None and comando != "fim":
-                # Fechador sobrando, sem nada aberto para fechar: bloco solto.
-                posicao += 1
+            if dentro_de is None and comando in ("senao", "senao se"):
+                posicao += 1  # bloco solto
                 continue
+            if dentro_de is None and comando != "fim":
+                abertura = comando.removeprefix("fim ").upper()
+                raise ErroDeAlgoritmo(
+                    f'Sobrou o bloco "{comando.upper()}": não há nenhum '
+                    f'"{abertura}" aberto para ele fechar.'
+                )
             return comandos, posicao
 
         if comando == "inicio":
@@ -252,24 +253,21 @@ def montar(linhas, posicao=0, dentro_de=None):
                 else:
                     break
 
-            posicao = _fechar(linhas, posicao, "fim se", "se")
+            posicao = _fechar(linhas, posicao, "se")
             comandos.append(("se", ramos, senao))
 
         elif comando == "repita":
             corpo, posicao = montar(linhas, posicao + 1, "repita")
-            posicao = _fechar(linhas, posicao, "fim repita", "repita")
+            posicao = _fechar(linhas, posicao, "repita")
             comandos.append(("repita", _limpar_expressao(argumentos), corpo))
 
         elif comando == "enquanto":
             corpo, posicao = montar(linhas, posicao + 1, "enquanto")
-            posicao = _fechar(linhas, posicao, "fim enquanto", "enquanto")
+            posicao = _fechar(linhas, posicao, "enquanto")
             comandos.append(("enquanto", _limpar_expressao(argumentos), corpo))
 
         else:
             raise ErroDeAlgoritmo(f'Não entendi o bloco "{linha.strip()}".')
-
-    if dentro_de is not None:
-        raise ErroDeAlgoritmo(f'O "{dentro_de}" foi aberto mas nunca fechado.')
 
     return comandos, posicao
 
@@ -347,6 +345,15 @@ def _executar(comandos, estado):
             while avaliar(condicao, estado.variaveis):
                 estado.passo()
                 _executar(corpo, estado)
+
+
+def bem_montado(pseudocode):
+    """Diz se os blocos formam um algoritmo, sem executá-lo."""
+    try:
+        montar([l.strip() for l in pseudocode.split("\n") if l.strip()])
+    except ErroDeAlgoritmo:
+        return False
+    return True
 
 
 def execute(pseudocode):

@@ -13,7 +13,7 @@ duas situações que apareciam nas fotos reais de sala de aula.
      converter não conseguia interpretar.
 
   b) Blocos soltos largados perto do algoritmo entravam na leitura como se
-     fossem parte dele (um "-" perdido, um "fim se" sobrando).
+     fossem parte dele (um "-" perdido, um "10" sobrando).
 """
 
 import re
@@ -23,7 +23,6 @@ RECUO_PYTHON = 4
 
 ABREM_BLOCO = {"inicio", "se", "repita", "enquanto"}
 FECHAM_BLOCO = {"fim", "fim se", "fim repita", "fim enquanto"}
-FECHAM_LACO = {"fim repita", "fim enquanto"}
 RAMOS_DO_SE = {"senao", "senao se"}
 PALAVRAS_DE_CONTROLE = {"inicio", "fim", "se", "senao", "repita", "enquanto"}
 
@@ -69,28 +68,6 @@ def _sem_blocos_grudados(linha):
     return " ".join(tokens)
 
 
-def _acertar_fechadores(linhas):
-    """
-    Descarta "fim se/repita/enquanto" que não fecham nenhum bloco aberto e
-    troca entre si "fim repita" e "fim enquanto" quando o laço aberto é o
-    outro: há peças antigas com o texto de um e o marcador do outro.
-    """
-    abertos = []
-    resultado = []
-    for linha in linhas:
-        comando, _ = keyword(linha.split())
-        if comando in ABREM_BLOCO - {"inicio"}:
-            abertos.append(comando)
-        elif comando in FECHAM_BLOCO:
-            if not abertos and comando != "fim":
-                continue
-            aberto = abertos.pop() if abertos else None
-            if comando in FECHAM_LACO and aberto in ("repita", "enquanto"):
-                linha = f"fim {aberto}"
-        resultado.append(linha)
-    return resultado
-
-
 def clean(pseudocode):
     """
     Separa 'inicio'/'fim' em linhas próprias e descarta linhas que não formam
@@ -112,15 +89,14 @@ def clean(pseudocode):
         if comando in COMANDOS or "vale" in linha.split():
             validas.append(_sem_blocos_grudados(linha))
 
-    # O algoritmo é o que está entre o "inicio" e o "fim". Blocos soltos
-    # largados antes ou depois na mesa são descartados aqui.
+    # O algoritmo é o que está entre o "inicio" e o primeiro "fim". Blocos
+    # soltos largados antes ou depois na mesa são descartados aqui.
     if "inicio" in validas:
         validas = validas[validas.index("inicio") :]
     if "fim" in validas:
-        ultimo = len(validas) - 1 - validas[::-1].index("fim")
-        validas = validas[: ultimo + 1]
+        validas = validas[: validas.index("fim") + 1]
 
-    return "\n".join(_acertar_fechadores(validas))
+    return "\n".join(validas)
 
 
 def indentation_levels(lines):
@@ -155,7 +131,7 @@ def indent_pseudocode(pseudocode):
         linhas.append("fim")
 
     niveis = indentation_levels(linhas)
-    # O último "fim" fecha o algoritmo inteiro, mesmo com blocos ainda abertos
+    # O último "fim" fecha o algoritmo inteiro, mesmo se faltou fechar algum bloco
     niveis[-1] = 0
     return "\n".join(" " * (n * RECUO_PSEUDO) + l for l, n in zip(linhas, niveis))
 

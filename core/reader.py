@@ -155,10 +155,18 @@ def read_blocks(image):
     for linha in linhas:
         linha["itens"].sort(key=lambda item: item[0])
         palavras = [BLOCOS[str(m)] for _, m in linha["itens"] if str(m) in BLOCOS]
-        if palavras:
-            texto.append(" ".join(palavras))
+        # Fechador sempre fica sozinho: um "fim" ao lado de um bloco solto
+        # "enquanto" não pode virar "fim enquanto".
+        trecho = []
+        for palavra in palavras:
+            if palavra in FECHADORES:
+                texto += [" ".join(trecho), palavra]
+                trecho = []
+            else:
+                trecho.append(palavra)
+        texto.append(" ".join(trecho))
 
-    return "\n".join(texto)
+    return "\n".join(linha for linha in texto if linha)
 
 
 def read_file(path):

@@ -55,7 +55,8 @@ def process_image(image) -> dict[str, str | None]:
 
     result["pseudocode"] = converter.indent_pseudocode(clean)
     python = converter.to_python(clean)
-    result["python"] = python if _python_valido(python) else ""
+    completo = interpreter.bem_montado(clean) and _python_valido(python)
+    result["python"] = python if completo else ""
 
     output, error = interpreter.execute(clean)
     result["output"] = output
