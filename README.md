@@ -30,6 +30,7 @@ O repositório contém duas superfícies de uso:
   exemplo certo, com a linha do problema marcada.
 - Upload de imagem pelo navegador, preview, visualização ampliada e cópia dos
   resultados.
+- Execução linha a linha, com a explicação de cada passo e o valor das variáveis.
 - Materiais PDF para impressão dos blocos e exercícios de lógica.
 
 ## Estrutura atual
@@ -93,6 +94,7 @@ algoritmo-fisico/
 │           ├── CodePanel.jsx
 │           ├── ErrorPanel.jsx
 │           ├── GlassToggle.jsx
+│           ├── Stepper.jsx
 │           └── ZoomDialog.jsx
 ├── site/                          # Site já compilado, servido pelo main.py
 ├── pics/                          # Imagens de teste do kit atual
@@ -137,6 +139,19 @@ botão **Tirar foto** abre a câmera direto. Se a página não abrir, verifique 
 o firewall do computador libera o Python em redes privadas; algumas redes de
 escola também impedem que os aparelhos se enxerguem.
 
+### Linha a linha
+
+Depois de ler a foto, o botão **Rodar linha a linha** executa o algoritmo aos
+poucos. A cada **Avançar**, o site marca a linha executada, explica o que
+aconteceu, mostra o valor de cada variável e acrescenta a saída. **Voltar**
+desfaz o último passo, e a tecla Enter também avança. Funciona com o
+pseudocódigo e com o Python.
+
+O botão aparece quando os blocos estão bem montados, inclusive se o erro só surge
+durante a execução, como numa divisão por zero. Se faltar ou sobrar um bloco de
+fechamento, por exemplo, é preciso consertar a montagem antes. São guardados até
+300 passos (`LIMITE_PASSOS_GUARDADOS`, em `core/interpreter.py`).
+
 ## API
 
 O endpoint de processamento é:
@@ -155,13 +170,15 @@ Formatos aceitos: JPG, JPEG, PNG, BMP e WEBP. A resposta contém:
   "python": "código Python convertido",
   "output": "saída da execução",
   "error": null,
-  "help": null
+  "help": null,
+  "steps": []
 }
 ```
 
 Quando há um erro, `error` traz o título dele e `help`, a explicação para o
 aluno: `why` (por que acontece), `fix` (como consertar), `example` (um algoritmo
-certo) e `line` (a linha do pseudocódigo, contando de 1, ou `null`). A
+certo) e `line` (a linha do pseudocódigo, contando de 1, ou `null`). Já
+`steps` traz os passos do linha a linha. A
 documentação interativa fica em `http://localhost:8000/docs`.
 
 ## Alterando o site

@@ -330,6 +330,7 @@ p {
 
 /* Tamanhos pensados para leitura no projetor, do fundo da sala */
 .code-content {
+  position: relative;
   max-height: 60vh;
   margin: 10px 0 0;
   overflow: auto;
@@ -346,6 +347,23 @@ p {
   min-height: 1lh;
   padding-left: calc(var(--indent) * 1ch + 2ch);
   text-indent: -2ch;
+}
+
+.code-line.numbered {
+  --gutter: 3.5ch;
+
+  position: relative;
+  padding-left: calc(var(--gutter) + var(--indent) * 1ch + 2ch);
+}
+
+.line-number {
+  position: absolute;
+  left: 0;
+  width: 2ch;
+  color: #8f98b5;
+  text-align: right;
+  text-indent: 0;
+  user-select: none;
 }
 
 /* Cores de blocks/pdf.py, clareadas para leitura no fundo escuro */
@@ -381,6 +399,12 @@ p {
   color: #cda3ff;
 }
 
+.code-line.current {
+  border-radius: 8px;
+  background: rgb(110 165 255 / 26%);
+  box-shadow: inset 4px 0 0 #8fb1ff;
+}
+
 /* A linha que a explicação do erro comenta */
 .code-line.wrong {
   border-radius: 8px;
@@ -407,13 +431,82 @@ p {
 }
 
 /* Com erro, a linha marcada fica logo abaixo da explicação */
-.panel.error ~ .panel.output {
+.panel.error ~ .panel.output,
+.stepping .panel.output {
   order: 1;
 }
 
-.placeholder {
-  margin-top: 12px;
+.stepping .code .code-content {
+  max-height: 42vh;
+}
+
+.stepping .output .code-content {
+  max-height: 22vh;
+}
+
+.glass-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--glass-light);
+  box-shadow: var(--edge);
+  font-size: 16px;
+  font-weight: 600;
+  transition: scale 0.35s var(--spring);
+}
+
+.glass-button svg {
+  font-size: 20px;
+}
+
+.glass-button.primary {
+  background: linear-gradient(rgb(56 128 255 / 88%), rgb(20 88 235 / 88%));
+}
+
+.glass-button:active:enabled {
+  scale: 0.96;
+}
+
+.panel-header + .glass-button {
+  margin-top: 14px;
+}
+
+.stepper {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.stepper-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper-count {
+  margin-right: auto;
   color: #c3c9d9;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Espaço para duas linhas: o código não pula quando a frase é curta */
+.stepper-text {
+  min-height: 3em;
+  color: #fff;
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.5;
+}
+
+.stepper-text.wrong {
+  color: #ffb3b5;
 }
 
 .toggle {
@@ -527,6 +620,52 @@ p {
   outline-offset: 3px;
 }
 
+/* A variável é uma caixa com nome, como dizem as explicações de erro */
+.variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+}
+
+.variables > div {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgb(4 6 18 / 50%);
+  box-shadow: inset 0 0 0 1px rgb(255 148 201 / 45%);
+}
+
+.variables > .changed {
+  box-shadow: inset 0 0 0 2px #ff94c9;
+}
+
+.variables dt {
+  padding: 8px 12px;
+  color: #ff94c9;
+  background: rgb(255 79 163 / 16%);
+}
+
+.variables dd {
+  min-width: 5ch;
+  margin: 0;
+  padding: 8px 12px;
+  color: #ffab4d;
+  text-align: center;
+}
+
+.variables .empty {
+  color: #a9b1c9;
+}
+
+.placeholder {
+  margin-top: 12px;
+  color: #c3c9d9;
+}
+
 .toast {
   position: fixed;
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -619,8 +758,20 @@ p {
 
   .toggle,
   .toggle-drop,
+  .glass-button,
   .action-button {
     transition: none;
+  }
+}
+
+/* No linha a linha, a saída fica ao lado do código para ninguém precisar rolar */
+@media (min-width: 1100px) {
+  .result-column.stepping {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+
+  .stepping .output .code-content {
+    max-height: 60vh;
   }
 }
 

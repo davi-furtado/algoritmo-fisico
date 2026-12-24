@@ -17,6 +17,24 @@ class ErrorHelp(BaseModel):
     )
 
 
+class Step(BaseModel):
+    """Um passo da execução, para rodar o algoritmo linha a linha."""
+
+    line: int = Field(description="Linha do pseudocódigo, contando de 1.")
+    python_line: int | None = Field(
+        description=(
+            "Linha equivalente em Python. É nulo quando não existe, como nos "
+            "blocos que fecham."
+        )
+    )
+    text: str = Field(description="O que aconteceu neste passo.")
+    variables: dict[str, str] = Field(
+        description="Valor de cada variável depois do passo."
+    )
+    output: str | None = Field(description="Linha mostrada na tela, se houver.")
+    error: bool = Field(description="Se a execução parou neste passo por um erro.")
+
+
 class ConversionResponse(BaseModel):
     """Resultado do reconhecimento, conversão e execução do algoritmo."""
 
@@ -43,6 +61,13 @@ class ConversionResponse(BaseModel):
     help: ErrorHelp | None = Field(
         default=None,
         description="Explicação do erro. É nulo quando não há erro.",
+    )
+    steps: list[Step] = Field(
+        default=[],
+        description=(
+            "Passos da execução, até um limite. Fica vazio quando o algoritmo "
+            "nem chega a começar."
+        ),
     )
 
 

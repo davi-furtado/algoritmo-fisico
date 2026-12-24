@@ -161,13 +161,21 @@ def _expr_para_python(expressao):
 
 def to_python(pseudocode):
     """Gera o Python equivalente, apenas para exibição na tela."""
+    return "\n".join(texto for texto, _ in python_lines(pseudocode))
+
+
+def python_lines(pseudocode):
+    """
+    Devolve [(linha em Python, posição da linha do pseudocódigo que a gerou)].
+    A posição é None no "pass", que não vem de nenhuma peça.
+    """
     linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
     niveis = [max(n - 1, 0) for n in indentation_levels(linhas)]
 
     resultado = []
     corpo_vazio = None  # recuo do corpo de um bloco que ainda não tem comando
 
-    for linha, nivel in zip(linhas, niveis):
+    for posicao, (linha, nivel) in enumerate(zip(linhas, niveis)):
         tokens = linha.split()
         comando, argumentos = keyword(tokens)
         recuo = " " * (nivel * RECUO_PYTHON)
@@ -175,7 +183,7 @@ def to_python(pseudocode):
 
         # Em Python um bloco não pode ficar vazio
         if corpo_vazio is not None and nivel * RECUO_PYTHON < corpo_vazio:
-            resultado.append(" " * corpo_vazio + "pass")
+            resultado.append((" " * corpo_vazio + "pass", None))
         corpo_vazio = None
         if "vale" not in tokens and (
             comando in RAMOS_DO_SE or comando in ABREM_BLOCO - {"inicio"}
@@ -184,23 +192,24 @@ def to_python(pseudocode):
 
         if "vale" in tokens:
             variavel, valor = linha.split("vale", 1)
-            resultado.append(
-                f"{recuo}{variavel.strip()} = {_expr_para_python(valor.strip())}"
-            )
+            python = f"{recuo}{variavel.strip()} = {_expr_para_python(valor.strip())}"
         elif comando == "mostre":
-            resultado.append(f"{recuo}print({_expr_para_python(args)})")
+            python = f"{recuo}print({_expr_para_python(args)})"
         elif comando == "se":
-            resultado.append(f"{recuo}if {_expr_para_python(args)}:")
+            python = f"{recuo}if {_expr_para_python(args)}:"
         elif comando == "senao se":
-            resultado.append(f"{recuo}elif {_expr_para_python(args)}:")
+            python = f"{recuo}elif {_expr_para_python(args)}:"
         elif comando == "senao":
-            resultado.append(f"{recuo}else:")
+            python = f"{recuo}else:"
         elif comando == "enquanto":
-            resultado.append(f"{recuo}while {_expr_para_python(args)}:")
+            python = f"{recuo}while {_expr_para_python(args)}:"
         elif comando == "repita":
-            resultado.append(f"{recuo}for _ in range({_expr_para_python(args)}):")
+            python = f"{recuo}for _ in range({_expr_para_python(args)}):"
+        else:
+            continue  # "inicio" e fechadores não existem em Python
+        resultado.append((python, posicao))
 
     if corpo_vazio is not None:
-        resultado.append(" " * corpo_vazio + "pass")
+        resultado.append((" " * corpo_vazio + "pass", None))
 
-    return "\n".join(resultado)
+    return resultado

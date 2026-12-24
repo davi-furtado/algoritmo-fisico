@@ -27,6 +27,9 @@ from .labels import rotulo
 
 LIMITE_PASSOS = 200_000
 LIMITE_LINHAS_SAIDA = 200
+# Passos guardados para rodar linha a linha. O maior dos 30 problemas usa menos
+# da metade disso.
+LIMITE_PASSOS_GUARDADOS = 300
 # Sem este limite, "valor vale valor * valor" dentro de um laço cria números
 # gigantes que travam o computador antes de o limite de passos ser atingido.
 LIMITE_NUMERO = 10**15
@@ -261,7 +264,7 @@ def montar(linhas, posicao=0, abertos=()):
             dentro = (*abertos, ("se", inicio))
             corpo, posicao = montar(linhas, posicao + 1, dentro)
             ramos = [("se", inicio, _limpar_expressao(argumentos), corpo)]
-            senao = None
+            senao = None  # (linha, corpo)
 
             while posicao < len(linhas):
                 atual, args_atual = _separar(linhas[posicao])
@@ -274,18 +277,19 @@ def montar(linhas, posicao=0, abertos=()):
                 ramo = posicao
                 corpo, posicao = montar(linhas, posicao + 1, dentro)
                 if atual == "senao":
-                    senao = corpo
+                    senao = (ramo, corpo)
                 else:
                     ramos.append((atual, ramo, _limpar_expressao(args_atual), corpo))
 
             posicao = _fechar(linhas, posicao, dentro)
-            comandos.append(("se", inicio, ramos, senao))
+            comandos.append(("se", inicio, ramos, senao, posicao - 1))
 
         elif comando in ("repita", "enquanto"):
             dentro = (*abertos, (comando, inicio))
             corpo, posicao = montar(linhas, posicao + 1, dentro)
             posicao = _fechar(linhas, posicao, dentro)
-            comandos.append((comando, inicio, _limpar_expressao(argumentos), corpo))
+            expressao = _limpar_expressao(argumentos)
+            comandos.append((comando, inicio, expressao, corpo, posicao - 1))
 
         else:
             raise ErroDeAlgoritmo("bloco_desconhecido", posicao, bloco=linha.strip())
@@ -294,14 +298,17 @@ def montar(linhas, posicao=0, abertos=()):
 
 
 def montar_algoritmo(pseudocode):
-    """Monta o algoritmo inteiro e confere se ele vai do "inicio" ao "fim"."""
+    """
+    Monta o algoritmo inteiro e confere se ele vai do "inicio" ao "fim".
+    Devolve (lista_de_comandos, posição do "fim").
+    """
     linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
     if "inicio" not in linhas:
         raise ErroDeAlgoritmo("falta_inicio")
     comandos, posicao = montar(linhas)
     if posicao == len(linhas):
         raise ErroDeAlgoritmo("falta_fim")
-    return comandos
+    return comandos, posicao
 
 
 # --------------------------------------------------------------------------
@@ -314,6 +321,34 @@ class _Estado:
         self.variaveis = {}
         self.saida = []
         self.passos = 0
+        self.guardados = []
+
+    def anotar(self, linha, explicar, *dados, saida=None):
+        """
+        Guarda um passo para rodar linha a linha. `explicar` recebe os `dados`
+        e só é chamada enquanto há espaço, para não atrasar os laços compridos.
+        """
+        if len(self.guardados) < LIMITE_PASSOS_GUARDADOS:
+            self.guardados.append(
+                self._criar_passo(linha, explicar(*dados), saida, erro=False)
+            )
+
+    def encerrar(self, linha, texto, erro=False):
+        """Guarda o último passo, mesmo que o limite já tenha sido atingido."""
+        if len(self.guardados) >= LIMITE_PASSOS_GUARDADOS:
+            texto = f"Aqui só aparecem os primeiros {LIMITE_PASSOS_GUARDADOS} passos. {texto}"
+        self.guardados.append(self._criar_passo(linha, texto, None, erro))
+
+    def _criar_passo(self, linha, texto, saida, erro):
+        return {
+            "linha": linha,
+            "texto": texto,
+            "variaveis": {
+                rotulo(nome): _formatar(valor) for nome, valor in self.variaveis.items()
+            },
+            "saida": saida,
+            "erro": erro,
+        }
 
     def passo(self):
         self.passos += 1
@@ -354,49 +389,142 @@ def _numero_de_vezes(expressao, variaveis, linha):
     return vezes
 
 
+# ----- Explicações de cada passo ------------------------------------------
+
+
+def _com_valores(expressao, variaveis):
+    """Troca as variáveis pelos valores: "VALOR + 1" vira "4 + 1"."""
+    return " ".join(
+        _formatar(variaveis[t]) if t in variaveis else rotulo(t) for t in expressao
+    )
+
+
+def _explicar_valor(expressao, variaveis, valor, acao, destino):
+    """Explica um "FAÇA" ou "DIGA". `acao` e `destino`: "guarda", "em ..."."""
+    if len(expressao) > 1:
+        conta = _com_valores(expressao, variaveis)
+        return f"Calcula {conta}, que dá {_formatar(valor)}, e {acao} {destino}."
+    if expressao[0] in variaveis:
+        nome = rotulo(expressao[0])
+        return (
+            f'Pega o valor de "{nome}", que é {_formatar(valor)}, e {acao} {destino}.'
+        )
+    return f"{acao.capitalize()} {_formatar(valor)} {destino}."
+
+
+def _explicar_pergunta(expressao, variaveis, valor, se_verdadeiro, se_falso):
+    resposta = "VERDADEIRO" if valor else "FALSO"
+    if expressao[0] in ("verdadeiro", "falso") and len(expressao) == 1:
+        pergunta = f"A resposta é {resposta}"
+    else:
+        verbo = "é" if isinstance(valor, bool) else "conta como"
+        pergunta = f"{_com_valores(expressao, variaveis)} {verbo} {resposta}"
+    return f"{pergunta}, então {se_verdadeiro if valor else se_falso}."
+
+
+def _explicar_repita(volta, vezes):
+    if vezes <= 0:
+        return "Não há voltas para fazer, então sai da repetição."
+    if volta > vezes:
+        feitas = "a única volta" if vezes == 1 else f"as {vezes} voltas"
+        return f"Já fez {feitas}, então sai da repetição."
+    return f"Começa a volta {volta} de {vezes}."
+
+
+def _explicar_volta(volta, comando):
+    return f'Fim da volta {volta}. Retorna para o "{rotulo(comando)}".'
+
+
+def _explicar_inicio():
+    return "O algoritmo começa aqui."
+
+
+def _explicar_senao():
+    return 'Nenhuma pergunta deu VERDADEIRO, então faz o que está no "SENÃO".'
+
+
+def _explicar_fim_se():
+    return 'O "SE" termina aqui.'
+
+
+# --------------------------------------------------------------------------
+
+
 def _executar(comandos, estado):
+    variaveis = estado.variaveis
     for tipo, linha, *partes in comandos:
         estado.passo()
 
         if tipo == "atribuir":
             nome, expressao = partes
-            valor = avaliar(expressao, estado.variaveis, "vale", linha)
-            estado.variaveis[nome] = valor
+            valor = avaliar(expressao, variaveis, "vale", linha)
+            # A conta é explicada com o valor que a variável tinha antes dela
+            antes = dict(variaveis)
+            variaveis[nome] = valor
+            destino = f'em "{rotulo(nome)}"'
+            estado.anotar(
+                linha, _explicar_valor, expressao, antes, valor, "guarda", destino
+            )
 
         elif tipo == "mostrar":
-            valor = avaliar(partes[0], estado.variaveis, "mostre", linha)
+            (expressao,) = partes
+            valor = avaliar(expressao, variaveis, "mostre", linha)
+            texto = _formatar(valor)
             if len(estado.saida) <= LIMITE_LINHAS_SAIDA:
-                estado.saida.append(_formatar(valor))
+                estado.saida.append(texto)
+            dados = (expressao, variaveis, valor, "mostra", "na tela")
+            estado.anotar(linha, _explicar_valor, *dados, saida=texto)
 
         elif tipo == "se":
-            ramos, senao = partes
-            for comando, linha_do_ramo, condicao, corpo in ramos:
-                if avaliar(condicao, estado.variaveis, comando, linha_do_ramo):
-                    _executar(corpo, estado)
-                    break
-            else:
-                if senao is not None:
-                    _executar(senao, estado)
+            _escolher(*partes, estado)
 
         else:
             _repetir(tipo, linha, *partes, estado)
 
 
-def _repetir(tipo, linha, expressao, corpo, estado):
+def _escolher(ramos, senao, fim, estado):
+    # Para onde ir quando cada pergunta dá FALSO
+    proximos = [comando for comando, *_ in ramos[1:]]
+    proximos.append("senao" if senao else "fim se")
+
+    for (comando, linha, condicao, corpo), proximo in zip(ramos, proximos):
+        valor = avaliar(condicao, estado.variaveis, comando, linha)
+        dados = (condicao, estado.variaveis, valor)
+        destino = f'pula para o "{rotulo(proximo)}"'
+        estado.anotar(linha, _explicar_pergunta, *dados, "entra aqui", destino)
+        if valor:
+            _executar(corpo, estado)
+            break
+    else:
+        if senao:
+            linha, corpo = senao
+            estado.anotar(linha, _explicar_senao)
+            _executar(corpo, estado)
+
+    estado.anotar(fim, _explicar_fim_se)
+
+
+def _repetir(tipo, linha, expressao, corpo, fim, estado):
     voltas = 0
     if tipo == "repita":
         vezes = _numero_de_vezes(expressao, estado.variaveis, linha)
 
     def continua():
         if tipo == "repita":
+            estado.anotar(linha, _explicar_repita, voltas + 1, vezes)
             return voltas < vezes
-        return avaliar(expressao, estado.variaveis, "enquanto", linha)
+        valor = avaliar(expressao, estado.variaveis, "enquanto", linha)
+        dados = (expressao, estado.variaveis, valor)
+        entrada = f"começa a volta {voltas + 1}"
+        estado.anotar(linha, _explicar_pergunta, *dados, entrada, "sai da repetição")
+        return valor
 
     try:
         while continua():
             voltas += 1
             estado.passo()
             _executar(corpo, estado)
+            estado.anotar(fim, _explicar_volta, voltas, tipo)
     except _Interrompido as interrupcao:
         interrupcao.registrar(voltas, tipo, linha)
         raise
@@ -417,21 +545,38 @@ def execute(pseudocode):
     ErroDeAlgoritmo ou None. Só o laço infinito traz os dois: o começo da saída
     ajuda a ver o que se repetia.
     """
+    saida, erro, _ = execute_steps(pseudocode)
+    return saida, erro
+
+
+def execute_steps(pseudocode):
+    """
+    Como execute(), mas devolve também a lista de passos para rodar linha a
+    linha. Ela fica vazia se o algoritmo nem chega a começar.
+    """
     estado = _Estado()
 
     try:
-        _executar(montar_algoritmo(pseudocode), estado)
+        comandos, fim = montar_algoritmo(pseudocode)
+        estado.anotar(0, _explicar_inicio)
+        _executar(comandos, estado)
+        estado.encerrar(fim, "O algoritmo termina aqui.")
     except _Interrompido as interrupcao:
         comando, linha = interrupcao.laco
         codigo = "laco_infinito" if comando == "enquanto" else "voltas_demais"
+        erro = ErroDeAlgoritmo(codigo, linha)
+        estado.encerrar(linha, f"{erro.titulo}.", erro=True)
         texto = "\n".join(estado.saida[:8])
-        return (texto + "\n..." if texto else ""), ErroDeAlgoritmo(codigo, linha)
+        return (texto + "\n..." if texto else ""), erro, estado.guardados
     except ErroDeAlgoritmo as erro:
-        return "", erro
+        # Erro de montagem: não há nenhum passo para mostrar
+        if estado.guardados:
+            estado.encerrar(erro.linha, f"{erro.titulo}.", erro=True)
+        return "", erro, estado.guardados
     except RecursionError:
-        return "", ErroDeAlgoritmo("blocos_demais_dentro")
+        return "", ErroDeAlgoritmo("blocos_demais_dentro"), []
 
+    saida = "\n".join(estado.saida[:LIMITE_LINHAS_SAIDA])
     if len(estado.saida) > LIMITE_LINHAS_SAIDA:
-        return "\n".join(estado.saida[:LIMITE_LINHAS_SAIDA]) + "\n...", None
-
-    return "\n".join(estado.saida), None
+        saida += "\n..."
+    return saida, None, estado.guardados

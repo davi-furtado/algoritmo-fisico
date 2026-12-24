@@ -89,6 +89,7 @@ async def convert(
             - `python`: Código-fonte traduzido em Python.
             - `error`: Título do erro, quando houver.
             - `help`: Explicação do erro, com o porquê, o conserto e um exemplo.
+            - `steps`: Passos da execução, para rodar linha a linha.
     """
     content_type = (file.content_type or "").lower()
     supported_types = {

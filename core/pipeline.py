@@ -28,7 +28,7 @@ def _python_valido(codigo):
     return True
 
 
-def _resultado(erro=None, clean="", python="", output=""):
+def _resultado(erro=None, clean="", python="", output="", steps=()):
     ajuda = None
     if erro:
         exemplo = f"inicio\n{erro.exemplo}\nfim" if erro.exemplo else ""
@@ -44,13 +44,33 @@ def _resultado(erro=None, clean="", python="", output=""):
         "output": output,
         "error": erro.titulo if erro else None,
         "help": ajuda,
+        "steps": list(steps),
     }
+
+
+def _passos_da_tela(passos, clean):
+    """Passos com as linhas contadas de 1, no pseudocódigo e no Python."""
+    no_python = {
+        origem: numero
+        for numero, (_, origem) in enumerate(converter.python_lines(clean), 1)
+    }
+    return [
+        {
+            "line": passo["linha"] + 1,
+            "python_line": no_python.get(passo["linha"]),
+            "text": passo["texto"],
+            "variables": passo["variaveis"],
+            "output": passo["saida"],
+            "error": passo["erro"],
+        }
+        for passo in passos
+    ]
 
 
 def process_image(image, blocos=reader.BLOCOS) -> dict:
     """
     Recebe uma imagem do OpenCV e devolve um dicionário com:
-      pseudocode, python, output, error, help
+      pseudocode, python, output, error, help, steps
     """
     try:
         raw = reader.read_blocks(image, blocos)
@@ -71,14 +91,14 @@ def process_image(image, blocos=reader.BLOCOS) -> dict:
     if not (interpreter.bem_montado(clean) and _python_valido(python)):
         python = ""
 
-    output, erro = interpreter.execute(clean)
+    output, erro, passos = interpreter.execute_steps(clean)
 
     # Algoritmo que roda mas não mostra nada quase sempre é foto incompleta ou
     # bloco "mostre" faltando. Silenciar isso confunde mais do que ajuda.
     if not erro and not output.strip():
         erro = ErroDeAlgoritmo("nada_mostrado")
 
-    return _resultado(erro, clean, python, output)
+    return _resultado(erro, clean, python, output, _passos_da_tela(passos, clean))
 
 
 def process_file(path, blocos=reader.BLOCOS) -> dict:

@@ -7,6 +7,7 @@ import { Backdrop } from './components/Backdrop'
 import { CodePanel } from './components/CodePanel'
 import { ErrorPanel } from './components/ErrorPanel'
 import { GlassToggle } from './components/GlassToggle'
+import { Stepper } from './components/Stepper'
 import { ZoomDialog } from './components/ZoomDialog'
 
 const ACCEPTED_TYPES = 'image/jpeg,image/png,image/bmp,image/webp'
@@ -23,6 +24,8 @@ export default function App() {
   const [image, setImage] = useState(null)
   const [result, setResult] = useState(null)
   const [language, setLanguage] = useState('pseudocode')
+  // Passo atual do linha a linha, ou null quando ele está desligado
+  const [stepIndex, setStepIndex] = useState(null)
   const [loading, setLoading] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [message, setMessage] = useState('')
@@ -38,6 +41,7 @@ export default function App() {
 
     setImage(URL.createObjectURL(file))
     setResult(null)
+    setStepIndex(null)
     setLoading(true)
     const converted = await convertImage(file)
     // A linha com erro só é marcada no pseudocódigo
@@ -56,6 +60,25 @@ export default function App() {
     clearTimeout(toastTimeoutRef.current)
     setMessage(text)
     toastTimeoutRef.current = setTimeout(() => setMessage(''), 1800)
+  }
+
+  const steps = result?.steps ?? []
+  const step = steps[stepIndex]
+  const inPseudocode = language === 'pseudocode'
+
+  // No linha a linha, a saída cresce junto com os passos
+  const output = step
+    ? steps
+        .slice(0, stepIndex + 1)
+        .flatMap((item) => item.output ?? [])
+        .join('\n')
+    : result?.output
+
+  let errorLine = inPseudocode ? result?.help?.line : undefined
+  let currentLine
+  if (step) {
+    currentLine = inPseudocode ? step.line : step.python_line
+    errorLine = step.error ? currentLine : undefined
   }
 
   return (
@@ -113,22 +136,28 @@ export default function App() {
         )}
       </div>
 
-      <div className="result-column" aria-live="polite" aria-busy={loading}>
+      <div
+        className={`result-column ${step ? 'stepping' : ''}`}
+        aria-live="polite"
+        aria-busy={loading}
+      >
         {loading && (
           <p className="loading">
             <span className="spinner" /> Lendo os blocos...
           </p>
         )}
 
-        {result?.error && (
+        {result?.error && !step && (
           <ErrorPanel title={result.error} help={result.help} />
         )}
 
-        {result?.output && (
+        {(output || step) && (
           <CodePanel
             variant="output"
             header={<h2>Saída</h2>}
-            value={result.output}
+            value={output}
+            placeholder="Nada foi mostrado ainda."
+            followEnd={Boolean(step)}
             onCopy={copyText}
           />
         )}
@@ -146,12 +175,19 @@ export default function App() {
             }
             value={result[language]}
             language={language}
-            errorLine={
-              language === 'pseudocode' ? result.help?.line : undefined
-            }
+            errorLine={errorLine}
+            currentLine={currentLine}
             placeholder="O Python aparece aqui quando o algoritmo estiver completo."
             onCopy={copyText}
-          />
+          >
+            {steps.length > 0 && (
+              <Stepper
+                steps={steps}
+                index={stepIndex}
+                onChange={setStepIndex}
+              />
+            )}
+          </CodePanel>
         )}
       </div>
 

@@ -7,6 +7,7 @@ export function ErrorPanel({ title, help }) {
       <h2>{title}</h2>
       {help && (
         <>
+          {help.line && <p>Veja a linha {help.line} do pseudocódigo.</p>}
           <h3>Por que isso acontece</h3>
           <p>{help.why}</p>
           <h3>Como consertar</h3>

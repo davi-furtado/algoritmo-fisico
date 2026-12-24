@@ -1,15 +1,33 @@
+import { useEffect, useRef } from 'react'
 import { MdContentCopy } from 'react-icons/md'
 import { CodeLines } from './CodeLines'
 
 export function CodePanel({
   header,
+  children,
   value,
   placeholder,
   onCopy,
   variant,
   language,
-  errorLine
+  errorLine,
+  currentLine,
+  followEnd = false
 }) {
+  const codeRef = useRef(null)
+
+  // Rola só a caixa do código, para os botões não saírem do lugar
+  useEffect(() => {
+    const code = codeRef.current
+    const line = currentLine && code?.children[currentLine - 1]
+    if (line) code.scrollTop = line.offsetTop - code.clientHeight / 2
+  }, [currentLine])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rola quando o texto cresce
+  useEffect(() => {
+    if (followEnd) codeRef.current?.scrollTo(0, codeRef.current.scrollHeight)
+  }, [followEnd, value])
+
   return (
     <section className={`panel ${variant}`}>
       <header className="panel-header">
@@ -25,13 +43,16 @@ export function CodePanel({
           <MdContentCopy aria-hidden="true" focusable="false" />
         </button>
       </header>
+      {children}
       {value ? (
-        <pre className="code-content">
+        <pre ref={codeRef} className="code-content">
           {language ? (
             <CodeLines
               value={value}
               language={language}
+              numbered
               errorLine={errorLine}
+              currentLine={currentLine}
             />
           ) : (
             value

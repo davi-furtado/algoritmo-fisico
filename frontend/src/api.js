@@ -4,7 +4,14 @@ const OFFLINE_MESSAGE =
   'Não consegui falar com o programa que lê os blocos. Verifique se ele está aberto no computador e tente de novo.'
 
 function failure(error) {
-  return { error, help: null, output: '', pseudocode: '', python: '' }
+  return {
+    error,
+    help: null,
+    steps: [],
+    output: '',
+    pseudocode: '',
+    python: ''
+  }
 }
 
 export async function convertImage(file) {

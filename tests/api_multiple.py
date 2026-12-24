@@ -19,6 +19,7 @@ for item in expected:
         response = post(URL, files={"file": entry}, timeout=30)
 
     data = response.json()
+    data.pop("steps", None)
     if {"path": item["path"]} | data != item:
         failures += 1
         print(f"DIFERENTE {item['path']} ({response.status_code}): {data}")

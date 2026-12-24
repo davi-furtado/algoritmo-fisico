@@ -17,7 +17,10 @@ def ler(caminho):
     """As fotos de pics/old são do kit antigo; o site só lê o atual."""
     foto = ROOT / caminho
     blocos = KIT_ANTIGO if foto.parent.name == "old" else reader.BLOCOS
-    return {"path": caminho} | pipeline.process_file(foto, blocos)
+    resultado = pipeline.process_file(foto, blocos)
+    # Os passos têm testes próprios e deixariam o arquivo ilegível
+    del resultado["steps"]
+    return {"path": caminho} | resultado
 
 
 if __name__ == "__main__":

@@ -206,6 +206,89 @@ class TestExplicacoes(unittest.TestCase):
                 self.assertEqual(resultado["pseudocode"], tela)
 
 
+class TestLinhaALinha(unittest.TestCase):
+    def passos(self, *linhas):
+        """Devolve [(linha contada de 1, texto)] de cada passo."""
+        passos = interpreter.execute_steps("\n".join(["inicio", *linhas, "fim"]))[2]
+        return [(passo["linha"] + 1, passo["texto"]) for passo in passos]
+
+    def test_repeticao_volta_e_explica_a_conta(self):
+        self.assertEqual(
+            self.passos(
+                "valor vale 1",
+                "enquanto valor < 3",
+                "valor vale valor + 1",
+                "fim enquanto",
+            ),
+            [
+                (1, "O algoritmo começa aqui."),
+                (2, 'Guarda 1 em "VALOR".'),
+                (3, "1 < 3 é VERDADEIRO, então começa a volta 1."),
+                (4, 'Calcula 1 + 1, que dá 2, e guarda em "VALOR".'),
+                (5, 'Fim da volta 1. Retorna para o "ENQUANTO".'),
+                (3, "2 < 3 é VERDADEIRO, então começa a volta 2."),
+                (4, 'Calcula 2 + 1, que dá 3, e guarda em "VALOR".'),
+                (5, 'Fim da volta 2. Retorna para o "ENQUANTO".'),
+                (3, "3 < 3 é FALSO, então sai da repetição."),
+                (6, "O algoritmo termina aqui."),
+            ],
+        )
+
+    def test_se_passa_so_pelas_linhas_executadas(self):
+        linhas = (
+            "se 1 > 2",
+            "mostre 1",
+            "senao se 1 > 3",
+            "mostre 2",
+            "senao",
+            "mostre 3",
+            "fim se",
+        )
+        visitadas = [linha for linha, _ in self.passos(*linhas)]
+        self.assertEqual(visitadas, [1, 2, 4, 6, 7, 8, 9])
+
+    def test_variaveis_de_cada_passo_nao_mudam_depois(self):
+        passos = interpreter.execute_steps("inicio\nvalor vale 1\nvalor vale 2\nfim")[2]
+        self.assertEqual(
+            [passo["variaveis"] for passo in passos],
+            [{}, {"VALOR": "1"}, {"VALOR": "2"}, {"VALOR": "2"}],
+        )
+
+    def test_passos_mostram_a_mesma_saida_e_cabem_no_limite(self):
+        for problema in problems.PROBLEMAS:
+            with self.subTest(problema.titulo):
+                texto = "\n".join(problema.linhas)
+                passos = interpreter.execute_steps(texto)[2]
+                self.assertLess(len(passos), interpreter.LIMITE_PASSOS_GUARDADOS)
+                saidas = [p["saida"] for p in passos if p["saida"] is not None]
+                self.assertEqual("\n".join(saidas), problema.saida)
+
+    def test_erro_na_execucao_e_o_ultimo_passo(self):
+        self.assertEqual(
+            self.passos("mostre 8 / 0")[-1], (2, "Não dá para dividir por zero.")
+        )
+        infinito = self.passos("enquanto 1", "mostre 1", "fim enquanto")
+        self.assertEqual(len(infinito), interpreter.LIMITE_PASSOS_GUARDADOS + 1)
+        self.assertIn("não parou de repetir", infinito[-1][1])
+
+    def test_erro_de_montagem_nao_tem_passos(self):
+        self.assertEqual(self.passos("repita 3"), [])
+
+    def test_linha_em_python_e_a_mesma_do_pseudocodigo(self):
+        texto = "inicio\nse 1 > 2\nsenao\nmostre 3\nfim se\nfim"
+        with mock.patch.object(reader, "read_blocks", return_value=texto):
+            resultado = pipeline.process_image(None)
+        python = resultado["python"].split("\n")
+        self.assertEqual(
+            [
+                (passo["line"], python[passo["python_line"] - 1].strip())
+                for passo in resultado["steps"]
+                if passo["python_line"]
+            ],
+            [(2, "if 1 > 2:"), (3, "else:"), (4, "print(3)")],
+        )
+
+
 class TestTextoDosBlocos(unittest.TestCase):
     """A tela mostra as palavras em caixa alta, como nas peças."""
 
