@@ -28,6 +28,15 @@ def _python_valido(codigo):
     return True
 
 
+def _linhas_no_python(clean):
+    """{posição no pseudocódigo: linha em Python, contada de 1}"""
+    return {
+        origem: numero
+        for numero, (_, origem) in enumerate(converter.python_lines(clean), 1)
+        if origem is not None
+    }
+
+
 def _resultado(erro=None, clean="", python="", output="", steps=()):
     ajuda = None
     if erro:
@@ -37,6 +46,8 @@ def _resultado(erro=None, clean="", python="", output="", steps=()):
             "fix": erro.conserto,
             "example": converter.indent_pseudocode(exemplo),
             "line": None if erro.linha is None else erro.linha + 1,
+            # Sem código Python na tela, não há linha para apontar
+            "python_line": _linhas_no_python(clean).get(erro.linha) if python else None,
         }
     return {
         "pseudocode": converter.indent_pseudocode(clean),
@@ -50,10 +61,7 @@ def _resultado(erro=None, clean="", python="", output="", steps=()):
 
 def _passos_da_tela(passos, clean):
     """Passos com as linhas contadas de 1, no pseudocódigo e no Python."""
-    no_python = {
-        origem: numero
-        for numero, (_, origem) in enumerate(converter.python_lines(clean), 1)
-    }
+    no_python = _linhas_no_python(clean)
     return [
         {
             "line": passo["linha"] + 1,

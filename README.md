@@ -177,9 +177,9 @@ Formatos aceitos: JPG, JPEG, PNG, BMP e WEBP. A resposta contém:
 
 Quando há um erro, `error` traz o título dele e `help`, a explicação para o
 aluno: `why` (por que acontece), `fix` (como consertar), `example` (um algoritmo
-certo) e `line` (a linha do pseudocódigo, contando de 1, ou `null`). Já
-`steps` traz os passos do linha a linha. A
-documentação interativa fica em `http://localhost:8000/docs`.
+certo), `line` (a linha do pseudocódigo, contando de 1, ou `null`) e
+`python_line` (a mesma linha no Python, ou `null`). Já `steps` traz os passos do
+linha a linha. A documentação interativa fica em `http://localhost:8000/docs`.
 
 ## Alterando o site
 

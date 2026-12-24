@@ -289,6 +289,26 @@ class TestLinhaALinha(unittest.TestCase):
         )
 
 
+class TestLinhaDoErro(unittest.TestCase):
+    def processar(self, texto):
+        with mock.patch.object(reader, "read_blocks", return_value=texto):
+            return pipeline.process_image(None)
+
+    def test_aponta_a_mesma_linha_no_python(self):
+        resultado = self.processar(
+            "inicio\nrepita 2\nmostre 1\nfim repita\nmostre 8 / 0\nfim"
+        )
+        self.assertEqual(resultado["help"]["line"], 5)
+        linha = resultado["python"].split("\n")[resultado["help"]["python_line"] - 1]
+        self.assertEqual(linha, "print(8 / 0)")
+
+    def test_sem_python_nao_aponta_linha_nele(self):
+        resultado = self.processar("inicio\nrepita 2\nmostre 1\nfim")
+        self.assertEqual(resultado["python"], "")
+        self.assertEqual(resultado["help"]["line"], 2)
+        self.assertIsNone(resultado["help"]["python_line"])
+
+
 class TestTextoDosBlocos(unittest.TestCase):
     """A tela mostra as palavras em caixa alta, como nas peças."""
 

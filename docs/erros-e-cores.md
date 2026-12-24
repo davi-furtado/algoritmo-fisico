@@ -19,7 +19,9 @@ Cada erro é uma pequena explicação para o aluno, em até quatro partes:
 4. **Um exemplo que funciona**: um algoritmo certo, quando ajuda.
 
 Quando o erro é de uma linha específica, ela fica marcada em vermelho no
-pseudocódigo; abaixo, essa linha aparece com `◀`. O programa mostra um erro por
+pseudocódigo e no Python, conforme a aba aberta; abaixo, essa linha aparece com
+`◀`. Nos erros de montagem só há o pseudocódigo, porque o Python depende de os
+blocos estarem completos. O programa mostra um erro por
 vez: depois de consertar o primeiro, uma nova foto pode revelar outro.
 
 ### Onde mudar
@@ -45,7 +47,8 @@ das fotos, e o terceiro confere tudo, inclusive se os exemplos funcionam.
 | `help.why` | por que isso acontece |
 | `help.fix` | como consertar |
 | `help.example` | pseudocódigo do exemplo, ou vazio |
-| `help.line` | linha marcada, contando de 1, ou `null` |
+| `help.line` | linha marcada no pseudocódigo, contando de 1, ou `null` |
+| `help.python_line` | a mesma linha no Python, ou `null` se não houver |
 
 O código de cada erro, como `falta_fim`, só é usado dentro do programa.
 

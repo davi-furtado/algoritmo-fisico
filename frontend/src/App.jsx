@@ -44,8 +44,10 @@ export default function App() {
     setStepIndex(null)
     setLoading(true)
     const converted = await convertImage(file)
-    // A linha com erro só é marcada no pseudocódigo
-    if (converted.help?.line) setLanguage('pseudocode')
+    // Erro de montagem não tem Python: mostra a linha no pseudocódigo
+    if (converted.help?.line && !converted.help.python_line) {
+      setLanguage('pseudocode')
+    }
     setResult(converted)
     setLoading(false)
   }
@@ -74,7 +76,7 @@ export default function App() {
         .join('\n')
     : result?.output
 
-  let errorLine = inPseudocode ? result?.help?.line : undefined
+  let errorLine = inPseudocode ? result?.help?.line : result?.help?.python_line
   let currentLine
   if (step) {
     currentLine = inPseudocode ? step.line : step.python_line
@@ -148,7 +150,11 @@ export default function App() {
         )}
 
         {result?.error && !step && (
-          <ErrorPanel title={result.error} help={result.help} />
+          <ErrorPanel
+            title={result.error}
+            help={result.help}
+            language={language}
+          />
         )}
 
         {(output || step) && (

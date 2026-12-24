@@ -15,6 +15,12 @@ class ErrorHelp(BaseModel):
             "É nulo quando o erro não é de uma linha específica."
         )
     )
+    python_line: int | None = Field(
+        description=(
+            "A mesma linha no código Python. É nulo também quando não há código "
+            "Python, como nos erros de montagem."
+        )
+    )
 
 
 class Step(BaseModel):

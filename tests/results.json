@@ -257,7 +257,8 @@
       "why": "Dividir é repartir em partes iguais. Se você tem 8 balas e nenhum amigo para receber, não há como repartir.",
       "fix": "Troque o valor que está depois do \"/\" por um diferente de zero. Se for uma variável, veja que valor ela tem nessa hora.",
       "example": "INÍCIO\n  DIGA 8 / 2\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": 1
     }
   },
   {
@@ -270,7 +271,8 @@
       "why": "A variável é como uma caixa com nome. O computador precisa saber em qual caixa guardar o valor.",
       "fix": "Encaixe uma peça rosa, como \"VALOR\", no espaço entre \"FAÇA\" e \"VALER\".",
       "example": "INÍCIO\n  FAÇA VALOR VALER 7\n  DIGA VALOR\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -283,7 +285,8 @@
       "why": "O \"FIM SE\" só serve para fechar um \"SE\", e não há nenhum \"SE\" aberto antes dele.",
       "fix": "Tire o \"FIM SE\" ou coloque o \"SE\" que estava faltando.",
       "example": "INÍCIO\n  FAÇA VALOR VALER 7\n  SE VALOR > 5\n    DIGA VALOR\n  FIM SE\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -296,7 +299,8 @@
       "why": "Cada bloco que abre tem o seu próprio bloco que fecha, como uma tampa que só serve no seu pote. O \"FIM ENQUANTO\" não fecha o \"REPITA\".",
       "fix": "Troque \"FIM ENQUANTO\" por \"FIM REPITA\".",
       "example": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\n  FIM REPITA\nFIM",
-      "line": 4
+      "line": 4,
+      "python_line": null
     }
   },
   {
@@ -317,7 +321,8 @@
       "why": "O \"ENQUANTO\" repete até a resposta da sua pergunta virar FALSO. Aqui ela continuou VERDADEIRO, e o algoritmo ficaria rodando para sempre. Isso se chama laço infinito.",
       "fix": "Dentro do \"ENQUANTO\", mude o valor da variável que está na pergunta, para que uma hora a resposta vire FALSO.",
       "example": "INÍCIO\n  FAÇA VALOR VALER 1\n  ENQUANTO VALOR <= 3\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": 1
     }
   },
   {
@@ -338,7 +343,8 @@
       "why": "O \"REPITA\" abre um grupo de peças. O \"FIM REPITA\" mostra onde esse grupo termina. Sem ele, o computador não sabe quais peças estão dentro e quais estão fora.",
       "fix": "Coloque o \"FIM REPITA\" depois da última peça que faz parte do \"REPITA\".",
       "example": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\n  FIM REPITA\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -351,7 +357,8 @@
       "why": "Todo algoritmo tem começo e final. O computador segue as peças uma por uma e só sabe que acabou quando encontra o \"FIM\".",
       "fix": "Coloque o bloco vermelho \"FIM\" embaixo da última peça. Se ele já está lá, confira se apareceu inteiro na foto.",
       "example": "INÍCIO\n  DIGA 9\nFIM",
-      "line": null
+      "line": null,
+      "python_line": null
     }
   },
   {
@@ -364,7 +371,8 @@
       "why": "O computador precisa saber por onde começar. Ele procura o \"INÍCIO\" e segue as peças a partir dali, uma por uma.",
       "fix": "Coloque o bloco vermelho \"INÍCIO\" em cima da primeira peça. Se ele já está lá, confira se apareceu inteiro na foto.",
       "example": "INÍCIO\n  DIGA 9\nFIM",
-      "line": null
+      "line": null,
+      "python_line": null
     }
   },
   {
@@ -377,7 +385,8 @@
       "why": "O computador faz as contas em silêncio. Só aparece na tela o que você manda mostrar com o bloco \"DIGA\".",
       "fix": "Coloque um \"DIGA\" com o valor que você quer ver. Se já existe um, veja se ele apareceu na foto e se não ficou dentro de um \"SE\" com resposta FALSO ou de um \"ENQUANTO\" ou \"REPITA\" que não repetiu.",
       "example": "INÍCIO\n  FAÇA VALOR VALER 7\n  DIGA VALOR\nFIM",
-      "line": null
+      "line": null,
+      "python_line": null
     }
   },
   {
@@ -390,7 +399,8 @@
       "why": "O computador lê as peças de cima para baixo. Quando chegou nesta linha, ninguém tinha guardado um valor em \"QUANTIDADE\".",
       "fix": "Antes desta linha, coloque um \"FAÇA QUANTIDADE VALER\" com o valor que você quer guardar.",
       "example": "INÍCIO\n  FAÇA QUANTIDADE VALER 7\n  DIGA QUANTIDADE\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": 1
     }
   },
   {
@@ -411,7 +421,8 @@
       "why": "O \"REPITA\" abre um grupo de peças. O \"FIM REPITA\" mostra onde esse grupo termina. Sem ele, o computador não sabe quais peças estão dentro e quais estão fora.",
       "fix": "Coloque o \"FIM REPITA\" depois da última peça que faz parte do \"REPITA\".",
       "example": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\n  FIM REPITA\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -440,7 +451,8 @@
       "why": "O \"REPITA\" abre um grupo de peças. O \"FIM REPITA\" mostra onde esse grupo termina. Sem ele, o computador não sabe quais peças estão dentro e quais estão fora.",
       "fix": "Coloque o \"FIM REPITA\" depois da última peça que faz parte do \"REPITA\".",
       "example": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\n  FIM REPITA\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -453,7 +465,8 @@
       "why": "Números, variáveis e sinais sozinhos não dizem o que fazer. Quem dá as ordens são os comandos, como \"DIGA\" e \"FAÇA\".",
       "fix": "Monte as peças entre o \"INÍCIO\" e o \"FIM\", com pelo menos um comando, e confira se tudo aparece na foto.",
       "example": "INÍCIO\n  DIGA 9\nFIM",
-      "line": null
+      "line": null,
+      "python_line": null
     }
   },
   {
@@ -498,7 +511,8 @@
       "why": "O \"FIM ENQUANTO\" só serve para fechar um \"ENQUANTO\", e não há nenhum \"ENQUANTO\" aberto antes dele.",
       "fix": "Tire o \"FIM ENQUANTO\" ou coloque o \"ENQUANTO\" que estava faltando.",
       "example": "INÍCIO\n  FAÇA VALOR VALER 1\n  ENQUANTO VALOR <= 3\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -519,7 +533,8 @@
       "why": "A variável é como uma caixa com nome. O computador precisa saber em qual caixa guardar o valor.",
       "fix": "Encaixe uma peça rosa, como \"VALOR\", no espaço entre \"FAÇA\" e \"VALER\".",
       "example": "INÍCIO\n  FAÇA VALOR VALER 7\n  DIGA VALOR\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": null
     }
   },
   {
@@ -532,7 +547,8 @@
       "why": "O computador lê as peças de cima para baixo. Quando chegou nesta linha, ninguém tinha guardado um valor em \"QUANTIDADE\".",
       "fix": "Antes desta linha, coloque um \"FAÇA QUANTIDADE VALER\" com o valor que você quer guardar.",
       "example": "INÍCIO\n  FAÇA QUANTIDADE VALER 7\n  DIGA QUANTIDADE\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": 1
     }
   },
   {
@@ -561,7 +577,8 @@
       "why": "Números, variáveis e sinais sozinhos não dizem o que fazer. Quem dá as ordens são os comandos, como \"DIGA\" e \"FAÇA\".",
       "fix": "Monte as peças entre o \"INÍCIO\" e o \"FIM\", com pelo menos um comando, e confira se tudo aparece na foto.",
       "example": "INÍCIO\n  DIGA 9\nFIM",
-      "line": null
+      "line": null,
+      "python_line": null
     }
   },
   {
@@ -622,7 +639,8 @@
       "why": "O \"ENQUANTO\" repete até a resposta da sua pergunta virar FALSO. Aqui ela continuou VERDADEIRO, e o algoritmo ficaria rodando para sempre. Isso se chama laço infinito.",
       "fix": "Dentro do \"ENQUANTO\", mude o valor da variável que está na pergunta, para que uma hora a resposta vire FALSO.",
       "example": "INÍCIO\n  FAÇA VALOR VALER 1\n  ENQUANTO VALOR <= 3\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
-      "line": 2
+      "line": 2,
+      "python_line": 1
     }
   },
   {
@@ -635,7 +653,8 @@
       "why": "Todo algoritmo tem começo e final. O computador segue as peças uma por uma e só sabe que acabou quando encontra o \"FIM\".",
       "fix": "Coloque o bloco vermelho \"FIM\" embaixo da última peça. Se ele já está lá, confira se apareceu inteiro na foto.",
       "example": "INÍCIO\n  DIGA 9\nFIM",
-      "line": null
+      "line": null,
+      "python_line": null
     }
   }
 ]
