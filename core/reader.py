@@ -38,13 +38,29 @@ import numpy as np
 # 1.2 -> 15 acertos | 1.6 -> 17 acertos | 2.0 -> 11 acertos
 TOLERANCIA_LINHA = 1.6
 
+# As peças "fim", "fim se", "fim repita" e "fim enquanto" têm metade da altura
+# das outras: empilhadas, ficam a cerca de 1.5 marcador de distância e seriam
+# lidas como uma linha só. Como elas nunca dividem a linha com outro bloco, só
+# são juntadas quando estão praticamente na mesma altura.
+TOLERANCIA_FECHADOR = 0.7
+FECHADORES = {"fim", "fim se", "fim repita", "fim enquanto"}
+
 
 def _caminho_blocos():
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "blocks.json")
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(raiz, "blocks", "blocks.json")
 
 
 with open(_caminho_blocos(), encoding="utf-8") as _f:
     BLOCOS = json.load(_f)
+
+# Os kits antigos usavam os marcadores 0 a 53. Os atuais vão de 100 a 153, para
+# que uma peça antiga seja ignorada em vez de lida como outro bloco.
+ULTIMO_ID_ANTIGO = 53
+
+
+class KitAntigo(Exception):
+    """A foto só tem peças de um kit que não é mais usado."""
 
 
 _parametros = cv2.aruco.DetectorParameters()
@@ -54,7 +70,7 @@ _parametros.adaptiveThreshWinSizeStep = 10
 _parametros.adaptiveThreshConstant = 7
 
 _detector = cv2.aruco.ArucoDetector(
-    cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_100),
+    cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_250),
     _parametros,
 )
 
@@ -87,11 +103,41 @@ def _tamanho_medio(cantos):
     return float(np.median(lados)) if lados else 1.0
 
 
-def read_blocks(image):
+def _agrupar_linhas(pontos, tamanho, blocos=BLOCOS):
+    """
+    Junta os marcadores (x, y, id), já endireitados, em linhas de cima para
+    baixo. `tamanho` é o lado médio dos marcadores.
+    """
+    pontos = sorted(pontos, key=lambda p: (p[1], p[0]))
+    fechadores = [p for p in pontos if blocos[str(p[2])] in FECHADORES]
+    demais = [p for p in pontos if blocos[str(p[2])] not in FECHADORES]
+
+    # Os fechadores entram por último para não deslocar o centro das linhas
+    linhas = []
+    for grupo, tolerancia in (
+        (demais, TOLERANCIA_LINHA),
+        (fechadores, TOLERANCIA_FECHADOR),
+    ):
+        for x, y, marcador in grupo:
+            for linha in linhas:
+                if abs(linha["soma"] / linha["qtd"] - y) < tamanho * tolerancia:
+                    linha["itens"].append((x, marcador))
+                    linha["soma"] += y
+                    linha["qtd"] += 1
+                    break
+            else:
+                linhas.append({"soma": y, "qtd": 1, "itens": [(x, marcador)]})
+
+    return sorted(linhas, key=lambda l: l["soma"] / l["qtd"])
+
+
+def read_blocks(image, blocos=BLOCOS):
     """
     Recebe uma imagem (array do OpenCV) e devolve o pseudocódigo lido.
 
-    Retorna None se nenhum marcador for encontrado.
+    `blocos` relaciona cada id com o seu bloco; por padrão, os do kit atual.
+    Retorna None se nenhum marcador for encontrado. Levanta KitAntigo se todas
+    as peças forem de um kit antigo.
     """
     cinza = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     cantos, ids, _ = _detector.detectMarkers(cinza)
@@ -99,10 +145,18 @@ def read_blocks(image):
     if ids is None or len(ids) == 0:
         return None
 
+    # Descarta marcadores que não são deste kit antes de medir a foto
+    atuais = [i for i, marcador in enumerate(ids.ravel()) if str(marcador) in blocos]
+    if not atuais:
+        if (ids <= ULTIMO_ID_ANTIGO).any():
+            raise KitAntigo
+        return None
+    cantos = [cantos[i] for i in atuais]
+    ids = ids.ravel()[atuais]
+
     angulo = _orientacao_media(cantos)
     cos_a = math.cos(-angulo)
     sen_a = math.sin(-angulo)
-    limiar = _tamanho_medio(cantos) * TOLERANCIA_LINHA
 
     # Coordenadas de cada marcador já giradas para o "endireitado"
     pontos = []
@@ -110,34 +164,26 @@ def read_blocks(image):
         q = cantos[i][0]
         x = float(q[:, 0].mean())
         y = float(q[:, 1].mean())
-        # Compatibilidade com diferentes formatos de `ids` retornados pelo OpenCV:
-        # pode ser um array de shape (n,) ou (n,1). Normalizar para um inteiro.
-        mid = int(np.array(marcador).ravel()[0])
-        pontos.append((x * cos_a - y * sen_a, x * sen_a + y * cos_a, mid))
+        pontos.append((x * cos_a - y * sen_a, x * sen_a + y * cos_a, int(marcador)))
 
-    pontos.sort(key=lambda p: (p[1], p[0]))
-
-    linhas = []
-    for x, y, marcador in pontos:
-        for linha in linhas:
-            if abs(linha["soma"] / linha["qtd"] - y) < limiar:
-                linha["itens"].append((x, marcador))
-                linha["soma"] += y
-                linha["qtd"] += 1
-                break
-        else:
-            linhas.append({"soma": y, "qtd": 1, "itens": [(x, marcador)]})
-
-    linhas.sort(key=lambda l: l["soma"] / l["qtd"])
+    linhas = _agrupar_linhas(pontos, _tamanho_medio(cantos), blocos)
 
     texto = []
     for linha in linhas:
         linha["itens"].sort(key=lambda item: item[0])
-        palavras = [BLOCOS[str(m)] for _, m in linha["itens"] if str(m) in BLOCOS]
-        if palavras:
-            texto.append(" ".join(palavras))
+        palavras = [blocos[str(m)] for _, m in linha["itens"]]
+        # Fechador sempre fica sozinho: um "fim" ao lado de um bloco solto
+        # "enquanto" não pode virar "fim enquanto".
+        trecho = []
+        for palavra in palavras:
+            if palavra in FECHADORES:
+                texto += [" ".join(trecho), palavra]
+                trecho = []
+            else:
+                trecho.append(palavra)
+        texto.append(" ".join(trecho))
 
-    return "\n".join(texto)
+    return "\n".join(linha for linha in texto if linha)
 
 
 def read_file(path):

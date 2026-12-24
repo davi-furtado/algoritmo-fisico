@@ -1,6 +1,8 @@
 import asyncio
-import uuid
+import socket
+import webbrowser
 from pathlib import Path
+from threading import Timer
 from typing import Annotated
 
 from fastapi import (
@@ -11,9 +13,12 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from core import pipeline
-from schemas import *
+from schemas import ConversionResponse, ErrorResponse, ValidationErrorResponse
+
+PORT = 8000
 
 # Instância principal da aplicação FastAPI
 app = FastAPI(
@@ -30,6 +35,8 @@ app.add_middleware(
 )
 
 
+# O site chama /api/. A raiz continua valendo para quem usa a API diretamente.
+@app.post("/api/", include_in_schema=False)
 @app.post(
     "/",
     summary="Converte imagem para código",
@@ -64,10 +71,9 @@ async def convert(
 ) -> ConversionResponse:
     """Processa o upload de uma imagem contendo marcadores ArUco de pseudocódigo.
 
-    A função valida o tipo do arquivo, salva-o temporariamente em disco, lê os marcadores
-    ArUco para gerar o pseudocódigo, converte-o para Python, executa o código com
-    segurança e retorna o resultado. O arquivo temporário é garantidamente removido
-    ao final.
+    A função valida o tipo do arquivo, lê os marcadores ArUco para gerar o pseudocódigo,
+    converte-o para Python, interpreta o algoritmo e retorna o resultado. A imagem é
+    processada em memória, sem ser gravada em disco.
 
     Args:
         file (UploadFile): O arquivo de imagem enviado via formulário (`multipart/form-data`).
@@ -81,7 +87,9 @@ async def convert(
             - `output`: Saída de texto gerada pela execução do código Python.
             - `pseudocode`: Pseudocódigo formatado e indentado.
             - `python`: Código-fonte traduzido em Python.
-            - `error`: Mensagem de erro do processamento, quando aplicável.
+            - `error`: Título do erro, quando houver.
+            - `help`: Explicação do erro, com o porquê, o conserto e um exemplo.
+            - `steps`: Passos da execução, para rodar linha a linha.
     """
     content_type = (file.content_type or "").lower()
     supported_types = {
@@ -102,30 +110,45 @@ async def convert(
             detail="Formato de arquivo não suportado. Use JPG, JPEG, PNG, BMP ou WEBP.",
         )
 
-    # Criação do arquivo temporário com identificador único
-    filepath = Path(f"/tmp/{uuid.uuid4()}{ext}")
-    filepath.parent.mkdir(parents=True, exist_ok=True)
-
     try:
         content = await file.read()
-        await asyncio.to_thread(filepath.write_bytes, content)
-
-        return ConversionResponse(**pipeline.process_file(filepath))
-    except HTTPException:
-        raise
+        # Em outra thread, para um envio demorado não travar os demais
+        result = await asyncio.to_thread(pipeline.process_bytes, content)
     except (OSError, RuntimeError, TypeError, ValueError) as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(error),
+            detail=f"Erro interno ao processar a imagem. ({error})",
         ) from error
 
-    finally:
-        # Garante a limpeza do arquivo de imagem do disco
-        if filepath.exists():
-            filepath.unlink()
+    return ConversionResponse(**result)
+
+
+# Site já compilado (npm run build em frontend/). Fica por último para não
+# esconder as rotas da API.
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "site", html=True))
+
+
+def local_network_ip() -> str | None:
+    """Endereço deste computador na rede local, ou None se estiver sem rede."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        try:
+            # Em UDP, connect só escolhe a placa de rede: nada é enviado
+            sock.connect(("192.168.0.1", 80))
+            return sock.getsockname()[0]
+        except OSError:
+            return None
 
 
 if __name__ == "__main__":
     from uvicorn import run
 
-    run(app, host="0.0.0.0")
+    url = f"http://localhost:{PORT}"
+    ip = local_network_ip()
+    print(f"\n  Algoritmo Físico aberto em {url}")
+    if ip:
+        print(f"  No celular, na mesma rede Wi-Fi: http://{ip}:{PORT}")
+    print("  Para encerrar, feche esta janela ou aperte Ctrl+C.\n", flush=True)
+
+    # Espera o servidor subir antes de abrir o navegador
+    Timer(1.5, webbrowser.open, [url]).start()
+    run(app, host="0.0.0.0", port=PORT, log_level="warning")

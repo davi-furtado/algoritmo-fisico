@@ -14,5 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pypdfium2>=5.16.0",
+    "reportlab>=5.1.0",
     "ruff>=0.16.8",
 ]

@@ -5,10 +5,59 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Lexend;
+  src: url("/Lexend-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lexend;
+  src: url("/Lexend-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+/* As duas bordas da gota do toggle andam em tempos diferentes: ela estica */
+@property --from {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --to {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
-  color: #dcdcdc;
-  background: #000;
-  font-family: Inter, system-ui, sans-serif;
+  --glass: rgb(16 20 38 / 62%);
+  --glass-light: rgb(255 255 255 / 10%);
+  --frost: blur(22px) saturate(170%);
+  /* Luz na borda de cima e reflexo fraco na de baixo */
+  --edge:
+    inset 0 1px 0 rgb(255 255 255 / 34%), inset 0 0 0 1px rgb(255 255 255 / 9%),
+    inset 0 -10px 18px -14px rgb(255 255 255 / 22%);
+  /* Mola curta: passa um pouco do ponto e volta */
+  --spring: linear(
+    0,
+    0.05 5%,
+    0.42 18%,
+    0.8 30%,
+    1.02 41%,
+    1.07 50%,
+    1.05 60%,
+    1.01 75%,
+    1
+  );
+  --lift: 0 14px 36px -12px rgb(0 0 0 / 65%);
+
+  color: #e6e9f2;
+  background: #070a18;
+  font-family: Lexend, system-ui, sans-serif;
+  font-size: 18px;
   color-scheme: dark;
 }
 
@@ -16,23 +65,9 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  width: 100%;
-  min-width: 320px;
-  min-height: 100%;
-  margin: 0;
-  background: #000;
-}
-
-html {
-  min-height: 100%;
-  overscroll-behavior: none;
-}
-
 body {
-  min-height: 100dvh;
+  min-width: 320px;
+  margin: 0;
   overscroll-behavior-y: none;
 }
 
@@ -47,78 +82,143 @@ button:disabled {
   opacity: 0.45;
 }
 
-.app-shell {
-  min-height: 100dvh;
-  padding: max(32px, env(safe-area-inset-top))
-    max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
-  background: radial-gradient(circle at 50% -20%, #17244a 0, #000 45%);
+:focus-visible {
+  outline: 3px solid #8fb1ff;
+  outline-offset: 2px;
 }
 
-.app-card {
-  width: min(860px, 100%);
-  margin: auto;
-}
-
-.app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-}
-
-.eyebrow {
-  margin: 0 0 8px;
-  color: #1760ff;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
-h1 {
+h1,
+h2,
+p {
   margin: 0;
-  color: #fff;
-  font-size: clamp(30px, 5vw, 44px);
-}
-.app-header p:not(.eyebrow) {
-  margin: 8px 0 0;
-  color: #8b909a;
 }
 
-.status-dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 8px;
-  border-radius: 50%;
-  background: #00ff00;
-  box-shadow: 0 0 14px #00ff00;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.app-shell {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  width: 100%;
+  max-width: 860px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: max(28px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.app-header h1 {
+  color: #fff;
+  font:
+    700 clamp(30px, 5vw, 46px) / 1.15 "JetBrains Mono",
+    monospace;
+  letter-spacing: -0.03em;
+}
+
+.app-header p {
+  margin-top: 6px;
+  color: #c3c9d9;
+}
+
+.photo-column,
+.result-column {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
 }
 
 .action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
-  padding: 15px 20px;
+  padding: 16px 24px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   color: #fff;
-  background: #1760ff;
-  font-weight: 700;
-  box-shadow: 0 8px 24px #1760ff33;
+  background: linear-gradient(rgb(56 128 255 / 88%), rgb(20 88 235 / 88%));
+  backdrop-filter: var(--frost);
+  box-shadow: var(--edge), var(--lift);
+  font-weight: 600;
+  transition:
+    scale 0.35s var(--spring),
+    filter 0.2s;
 }
 
-.action-button.secondary {
-  background: #222528;
+.action-button svg {
+  font-size: 24px;
+}
+
+.action-button:hover:enabled {
+  filter: brightness(1.12);
+}
+
+.action-button:active:enabled {
+  scale: 0.97;
+}
+
+/* Só aparelhos de toque têm câmera para abrir direto */
+.camera-button {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .camera-button {
+    display: flex;
+  }
+
+  .gallery-button {
+    background: var(--glass-light);
+  }
 }
 
 .preview-button {
   position: relative;
   display: block;
   width: 100%;
-  margin-top: 20px;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #303438;
-  border-radius: 12px;
-  background: #222528;
+  border: 0;
+  border-radius: 24px;
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--lift);
+}
+
+/* O brilho da borda precisa ficar por cima da foto */
+.preview-button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--edge);
+  content: "";
 }
 
 .preview-button img {
@@ -130,13 +230,15 @@ h1 {
 
 .preview-button span {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  padding: 6px 10px;
-  border-radius: 6px;
+  right: 14px;
+  bottom: 14px;
+  padding: 8px 16px;
+  border-radius: 999px;
   color: #fff;
-  background: #000b;
-  font-size: 14px;
+  background: rgb(10 14 30 / 62%);
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: var(--edge);
+  font-size: 15px;
 }
 
 .loading {
@@ -144,15 +246,14 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 20px 0;
-  color: #bfbfbf;
+  padding: 20px 0;
 }
 
 .spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #303438;
-  border-top-color: #1760ff;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgb(255 255 255 / 20%);
+  border-top-color: #5b8fff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -164,141 +265,529 @@ h1 {
 }
 
 .panel {
-  margin-top: 20px;
-  padding: 16px;
-  border: 1px solid #303438;
-  border-radius: 12px;
-  background: #222528;
-  box-shadow: 0 8px 24px #0008;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--edge), var(--lift);
+}
+
+.panel h2 {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
 }
 
 .panel.error {
-  border-color: #ff5c61;
+  background: rgb(98 14 26 / 72%);
 }
 
-.panel-header,
-.code-toolbar {
+.panel.error h2 {
+  font-size: clamp(21px, 1.9vw, 28px);
+  line-height: 1.3;
+}
+
+.panel h3 {
+  margin: 18px 0 0;
+  color: #ffc4c6;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.panel.error p {
+  max-width: 62ch;
+  margin-top: 4px;
+  color: #fff;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.panel h2 {
-  margin: 0;
-  color: #bfbfbf;
-  font-size: 16px;
-}
-
 .icon-button {
-  width: 36px;
-  height: 36px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 8px;
-  color: #bfbfbf;
-  background: transparent;
-  font-size: 24px;
+  border-radius: 50%;
+  color: #e6e9f2;
+  background: var(--glass-light);
+  box-shadow: var(--edge);
+  font-size: 22px;
 }
 
-.icon-button:hover {
+.icon-button:hover:enabled {
   color: #fff;
-  background: #303438;
+  background: rgb(255 255 255 / 20%);
 }
 
+/* Tamanhos pensados para leitura no projetor, do fundo da sala */
 .code-content {
-  max-height: 340px;
-  margin: 14px 0 0;
+  position: relative;
+  max-height: 60vh;
+  margin: 10px 0 0;
   overflow: auto;
-  color: #00ff00;
   font:
-    700 13px / 1.6 "JetBrains Mono",
+    700 clamp(16px, 1.6vw, 24px) / 1.6 "JetBrains Mono",
     monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.code-panel .code-content {
-  color: #dcdcdc;
+/* Linha comprida continua alinhada com o próprio recuo */
+.code-line {
+  display: block;
+  min-height: 1lh;
+  padding-left: calc(var(--indent) * 1ch + 2ch);
+  text-indent: -2ch;
+}
+
+.code-line.numbered {
+  --gutter: 3.5ch;
+
+  position: relative;
+  padding-left: calc(var(--gutter) + var(--indent) * 1ch + 2ch);
+}
+
+.line-number {
+  position: absolute;
+  left: 0;
+  width: 2ch;
+  color: #8f98b5;
+  text-align: right;
+  text-indent: 0;
+  user-select: none;
+}
+
+/* Cores de blocks/pdf.py, clareadas para leitura no fundo escuro */
+.token-algoritmo {
+  color: #ff8f86;
+}
+
+.token-atribuir {
+  color: #4fe08a;
+}
+
+.token-mostrar {
+  color: #ffd43d;
+}
+
+.token-condicao {
+  color: #86b6ff;
+}
+
+.token-laco {
+  color: #45dcea;
+}
+
+.token-valor {
+  color: #ffab4d;
+}
+
+.token-variavel {
+  color: #ff94c9;
+}
+
+.token-operador {
+  color: #cda3ff;
+}
+
+.code-line.current {
+  border-radius: 8px;
+  background: rgb(110 165 255 / 26%);
+  box-shadow: inset 4px 0 0 #8fb1ff;
+}
+
+/* A linha que a explicação do erro comenta */
+.code-line.wrong {
+  border-radius: 8px;
+  color: #fff;
+  background: rgb(255 70 80 / 24%);
+  box-shadow: inset 4px 0 0 #ff6b72;
+}
+
+.output .code-content {
+  max-height: 45vh;
+  color: #4dff7c;
+  font-size: clamp(22px, 2.4vw, 36px);
+  line-height: 1.4;
+}
+
+.panel.error .code-content {
+  width: fit-content;
+  max-width: 100%;
+  max-height: none;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgb(4 6 18 / 45%);
+  font-size: clamp(16px, 1.3vw, 20px);
+}
+
+/* Com erro, a linha marcada fica logo abaixo da explicação */
+.panel.error ~ .panel.output,
+.stepping .panel.output {
+  order: 1;
+}
+
+.stepping .code .code-content {
+  max-height: 42vh;
+}
+
+.stepping .output .code-content {
+  max-height: 22vh;
+}
+
+.glass-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--glass-light);
+  box-shadow: var(--edge);
+  font-size: 16px;
+  font-weight: 600;
+  transition: scale 0.35s var(--spring);
+}
+
+.glass-button svg {
+  font-size: 20px;
+}
+
+.glass-button.primary {
+  background: linear-gradient(rgb(56 128 255 / 88%), rgb(20 88 235 / 88%));
+}
+
+.glass-button:active:enabled {
+  scale: 0.96;
+}
+
+.panel-header + .glass-button {
+  margin-top: 14px;
+}
+
+.stepper {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.stepper-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper-count {
+  margin-right: auto;
+  color: #c3c9d9;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Espaço para duas linhas: o código não pula quando a frase é curta */
+.stepper-text {
+  min-height: 3em;
+  color: #fff;
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.5;
+}
+
+.stepper-text.wrong {
+  color: #ffb3b5;
 }
 
 .toggle {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid #303438;
-  border-radius: 12px;
-  background: #1a1a1a;
+  --pad: 5px;
+  /* Presa entre as bordas, a gota se espreme no fim do trilho em vez de vazar */
+  --start: max(0, min(var(--from), var(--to)));
+  --end: min(var(--count) - 1, max(var(--from), var(--to)));
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  min-width: 0;
+  margin: 0;
+  padding: var(--pad);
+  border: 0;
+  border-radius: 999px;
+  background: rgb(4 6 18 / 55%);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 55%),
+    inset 0 -1px 0 rgb(255 255 255 / 18%);
+  font-size: 16px;
+  font-weight: 600;
+  isolation: isolate;
+  transition:
+    --from 0.42s var(--spring),
+    --to 0.68s var(--spring);
 }
 
-.toggle button {
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 8px;
-  color: #bfbfbf;
-  background: transparent;
-  font-size: 15px;
+.toggle label,
+.toggle-lens > span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+.toggle label {
+  color: #b9c0d3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle label:hover {
+  color: #fff;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-drop,
+.toggle-lens {
+  position: absolute;
+  inset: var(--pad);
+  pointer-events: none;
+}
+
+.toggle-drop {
+  right: auto;
+  left: calc(
+    var(--pad) +
+    (100% - 2 * var(--pad)) /
+    var(--count) *
+    var(--start)
+  );
+  width: calc(
+    (100% - 2 * var(--pad)) /
+    var(--count) *
+    (var(--end) - var(--start) + 1)
+  );
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 120%,
+      rgb(150 205 255 / 55%),
+      transparent 70%
+    ),
+    linear-gradient(rgb(80 148 255 / 82%), rgb(22 88 235 / 82%));
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 255 255 / 75%),
+    inset 0 0 0 1px rgb(255 255 255 / 22%),
+    inset 0 -6px 10px -6px rgb(255 255 255 / 60%),
+    0 6px 18px -4px rgb(20 90 255 / 75%);
+  transition: scale 0.4s var(--spring);
+}
+
+/* Recortada no formato da gota, por cima dos textos normais */
+.toggle-lens {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  color: #fff;
+  clip-path: inset(
+    0 calc(100% / var(--count) * (var(--count) - 1 - var(--end))) 0
+      calc(100% / var(--count) * var(--start)) round 999px
+  );
+}
+
+.toggle-lens > span {
+  scale: 1.06;
+}
+
+/* A gota incha sob o dedo, como se fosse puxada para fora do vidro */
+.toggle:active .toggle-drop {
+  scale: 1.05 1.14;
+}
+
+.toggle:has(:focus-visible) {
+  outline: 3px solid #8fb1ff;
+  outline-offset: 3px;
+}
+
+/* A variável é uma caixa com nome, como dizem as explicações de erro */
+.variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
   font-weight: 700;
 }
 
-.toggle button.active {
-  color: #fff;
-  background: #1760ff;
+.variables > div {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgb(4 6 18 / 50%);
+  box-shadow: inset 0 0 0 1px rgb(255 148 201 / 45%);
+}
+
+.variables > .changed {
+  box-shadow: inset 0 0 0 2px #ff94c9;
+}
+
+.variables dt {
+  padding: 8px 12px;
+  color: #ff94c9;
+  background: rgb(255 79 163 / 16%);
+}
+
+.variables dd {
+  min-width: 5ch;
+  margin: 0;
+  padding: 8px 12px;
+  color: #ffab4d;
+  text-align: center;
+}
+
+.variables .empty {
+  color: #a9b1c9;
+}
+
+.placeholder {
+  margin-top: 12px;
+  color: #c3c9d9;
 }
 
 .toast {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: #000;
-  background: #00ff00;
-  font-size: 15px;
-  font-weight: 700;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  padding: 12px 22px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(12 110 48 / 85%);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--edge), var(--lift);
+  font-weight: 600;
+  translate: -50%;
 }
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
+.toast:empty {
+  visibility: hidden;
+}
+
+.zoom-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 20px;
+  border: 0;
+  background: rgb(4 6 18 / 82%);
+  backdrop-filter: blur(18px);
+}
+
+.zoom-dialog[open] {
   display: grid;
-  place-items: center;
-  padding: 30px;
-  background: #000e;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 16px;
+  justify-items: center;
 }
 
-.modal-backdrop img {
+.zoom-dialog img {
   max-width: 100%;
-  max-height: calc(100vh - 120px);
+  height: 100%;
+  min-height: 0;
   object-fit: contain;
 }
 
 .close-button {
-  position: fixed;
-  bottom: 28px;
-  padding: 12px 24px;
+  padding: 12px 28px;
   border: 0;
   border-radius: 999px;
   color: #fff;
-  background: #ff5c61;
-  font-weight: 700;
+  background: var(--glass-light);
+  box-shadow: var(--edge);
+  font-weight: 600;
+}
+
+/* No computador, foto e resultado ficam lado a lado, sem rolar a página */
+@media (min-width: 900px) {
+  .app-shell.with-photo {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    max-width: 1500px;
+  }
+
+  .with-photo .app-header {
+    grid-column: 1 / -1;
+  }
+
+  .with-photo .preview-button img {
+    max-height: calc(100dvh - 260px);
+  }
 }
 
 @media (max-width: 560px) {
-  .app-shell {
-    padding: max(24px, env(safe-area-inset-top))
-      max(14px, env(safe-area-inset-right))
-      max(24px, env(safe-area-inset-bottom))
-      max(14px, env(safe-area-inset-left));
+  .panel {
+    padding: 16px;
   }
 
-  .app-header p:not(.eyebrow) {
-    font-size: 16px;
+  .toggle {
+    font-size: 15px;
   }
 
-  .toggle button {
-    padding: 8px 9px;
-    font-size: 14px;
+  .toggle label,
+  .toggle-lens > span {
+    padding: 0 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+
+  .toggle,
+  .toggle-drop,
+  .glass-button,
+  .action-button {
+    transition: none;
+  }
+}
+
+/* No linha a linha, a saída fica ao lado do código para ninguém precisar rolar */
+@media (min-width: 1100px) {
+  .result-column.stepping {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+
+  .stepping .output .code-content {
+    max-height: 60vh;
+  }
+}
+
+/* Quem pede menos transparência ou mais contraste recebe painéis sólidos */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass: #12172b;
+    --glass-light: #2a3150;
+    --frost: none;
+  }
+
+  .backdrop {
+    display: none;
+  }
+
+  .panel.error {
+    background: #4a0d18;
   }
 }

@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 import cv2
 from cv2 import aruco
@@ -53,7 +54,7 @@ def generate_aruco_markers(
     """Lê o mapeamento do arquivo JSON e gera as imagens dos marcadores ArUco com borda branca.
 
     Para cada ID definido no arquivo de configuração, gera a imagem do marcador correspondente
-    utilizando o dicionário `DICT_5X5_100`, adiciona uma borda de segurança branca (quiet zone)
+    utilizando o dicionário `DICT_5X5_250`, adiciona uma borda de segurança branca (quiet zone)
     e salva a imagem no diretório de saída com um nome descritivo.
 
     Args:
@@ -69,8 +70,8 @@ def generate_aruco_markers(
     # Cria a pasta de destino caso ela não exista
     os.makedirs(output_dir, exist_ok=True)
 
-    # Inicializa o dicionário de marcadores ArUco 5x5 (100 variações)
-    dictionary = aruco.getPredefinedDictionary(aruco.DICT_5X5_100)
+    # Inicializa o dicionário de marcadores ArUco 5x5 (250 variações)
+    dictionary = aruco.getPredefinedDictionary(aruco.DICT_5X5_250)
 
     for id_str, text in blocks.items():
         marker_id = int(id_str)
@@ -98,4 +99,5 @@ def generate_aruco_markers(
 
 
 if __name__ == "__main__":
-    generate_aruco_markers()
+    pasta = Path(__file__).resolve().parent
+    generate_aruco_markers(str(pasta / "blocks.json"), str(pasta / "arucos"))

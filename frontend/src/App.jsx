@@ -1,130 +1,130 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { MdAdd, MdContentCopy } from 'react-icons/md'
+import { useEffect, useRef, useState } from 'react'
+import { MdImage, MdPhotoCamera } from 'react-icons/md'
+import { convertImage } from './api'
+import { copyToClipboard } from './clipboard'
 import { ActionButton } from './components/ActionButton'
+import { Backdrop } from './components/Backdrop'
 import { CodePanel } from './components/CodePanel'
+import { ErrorPanel } from './components/ErrorPanel'
+import { GlassToggle } from './components/GlassToggle'
+import { Stepper } from './components/Stepper'
+import { ZoomDialog } from './components/ZoomDialog'
 
-const API_URL = `${(import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')}/`
+const ACCEPTED_TYPES = 'image/jpeg,image/png,image/bmp,image/webp'
+const LANGUAGES = [
+  ['pseudocode', 'Pseudocódigo'],
+  ['python', 'Python']
+]
 
 export default function App() {
-  const inputRef = useRef(null)
-  const modalRef = useRef(null)
+  const galleryRef = useRef(null)
+  const cameraRef = useRef(null)
   const toastTimeoutRef = useRef(null)
 
   const [image, setImage] = useState(null)
   const [result, setResult] = useState(null)
-  const [view, setView] = useState('pseudo')
+  const [language, setLanguage] = useState('pseudocode')
+  // Passo atual do linha a linha, ou null quando ele está desligado
+  const [stepIndex, setStepIndex] = useState(null)
   const [loading, setLoading] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [message, setMessage] = useState('')
 
-  const code = useMemo(
-    () => (view === 'pseudo' ? result?.pseudocode : result?.python) || '',
-    [result, view]
-  )
+  // Libera a memória da foto anterior quando ela é trocada
+  useEffect(() => () => URL.revokeObjectURL(image), [image])
 
-  // Gerencia o foco do modal para a tecla Escape funcionar
-  useEffect(() => {
-    if (zoom) {
-      modalRef.current?.focus()
-    }
-  }, [zoom])
-
-  function showToast(text) {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current)
-    }
-    setMessage(text)
-    toastTimeoutRef.current = setTimeout(() => {
-      setMessage('')
-    }, 1800)
-  }
-
-  async function processImage(file) {
+  async function chooseImage(event) {
+    const file = event.target.files?.[0]
+    // Permite escolher de novo o mesmo arquivo
+    event.target.value = ''
     if (!file) return
 
-    // Libera a memória da imagem anterior antes de carregar a nova
-    setImage((prevImage) => {
-      if (prevImage) URL.revokeObjectURL(prevImage)
-      return URL.createObjectURL(file)
-    })
-
+    setImage(URL.createObjectURL(file))
     setResult(null)
-    setMessage('')
+    setStepIndex(null)
     setLoading(true)
-
-    const form = new FormData()
-    form.append('file', file)
-
-    try {
-      const response = await fetch(API_URL, { method: 'POST', body: form })
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          typeof data.detail === 'string'
-            ? data.detail
-            : JSON.stringify(data.detail || data)
-        )
-      }
-
-      setResult(data)
-      setView('pseudo')
-    } catch (error) {
-      setResult({
-        error: `Erro ao conectar com o servidor: ${error.message}`,
-        output: '',
-        pseudocode: '',
-        python: ''
-      })
-    } finally {
-      setLoading(false)
+    const converted = await convertImage(file)
+    // Erro de montagem não tem Python: mostra a linha no pseudocódigo
+    if (converted.help?.line && !converted.help.python_line) {
+      setLanguage('pseudocode')
     }
-  }
-
-  function chooseImage(event) {
-    processImage(event.target.files?.[0])
-    event.target.value = ''
+    setResult(converted)
+    setLoading(false)
   }
 
   async function copyText(value) {
-    if (!value) return
+    let text = 'Copiado!'
     try {
-      await navigator.clipboard.writeText(value)
-      showToast('Copiado para a área de transferência.')
+      await copyToClipboard(value)
     } catch {
-      showToast('Não foi possível copiar o conteúdo.')
+      text = 'Não foi possível copiar.'
     }
+    clearTimeout(toastTimeoutRef.current)
+    setMessage(text)
+    toastTimeoutRef.current = setTimeout(() => setMessage(''), 1800)
+  }
+
+  const steps = result?.steps ?? []
+  const step = steps[stepIndex]
+  const inPseudocode = language === 'pseudocode'
+
+  // No linha a linha, a saída cresce junto com os passos
+  const output = step
+    ? steps
+        .slice(0, stepIndex + 1)
+        .flatMap((item) => item.output ?? [])
+        .join('\n')
+    : result?.output
+
+  let errorLine = inPseudocode ? result?.help?.line : result?.help?.python_line
+  let currentLine
+  if (step) {
+    currentLine = inPseudocode ? step.line : step.python_line
+    errorLine = step.error ? currentLine : undefined
   }
 
   return (
-    <main className="app-shell">
-      <div className="app-card">
-        <header className="app-header">
-          <div>
-            <p className="eyebrow">LEITOR DE ALGORITMOS FÍSICOS</p>
-            <h1>Algoritmo Físico</h1>
-            <p>
-              Fotografe o algoritmo montado com os blocos e transforme-o em
-              Python.
-            </p>
-          </div>
-          <span
-            className="status-dot"
-            role="status"
-            aria-label="Aplicação pronta"
-          />
-        </header>
+    <main className={`app-shell ${image ? 'with-photo' : ''}`}>
+      <Backdrop />
 
+      <header className="app-header">
+        <h1>Algoritmo Físico</h1>
+        <p>Fotografe o algoritmo montado com os blocos e veja o que ele faz.</p>
+      </header>
+
+      <div className="photo-column">
         <input
-          ref={inputRef}
+          ref={galleryRef}
           type="file"
-          accept="image/jpeg,image/png,image/bmp,image/webp"
+          accept={ACCEPTED_TYPES}
           hidden
           onChange={chooseImage}
         />
-        <ActionButton onClick={() => inputRef.current?.click()}>
-          <MdAdd aria-hidden="true" focusable="false" /> Selecionar foto
-        </ActionButton>
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={chooseImage}
+        />
+        <div className="actions">
+          <ActionButton
+            className="camera-button"
+            disabled={loading}
+            onClick={() => cameraRef.current.click()}
+          >
+            <MdPhotoCamera aria-hidden="true" focusable="false" /> Tirar foto
+          </ActionButton>
+          <ActionButton
+            className="gallery-button"
+            disabled={loading}
+            onClick={() => galleryRef.current.click()}
+          >
+            <MdImage aria-hidden="true" focusable="false" />{' '}
+            {image ? 'Escolher outra foto' : 'Escolher foto'}
+          </ActionButton>
+        </div>
 
         {image && (
           <button
@@ -132,99 +132,76 @@ export default function App() {
             className="preview-button"
             onClick={() => setZoom(true)}
           >
-            <img src={image} alt="Pré-visualização do algoritmo" />
-            <span>Clique para ampliar</span>
+            <img src={image} alt="Foto do algoritmo" />
+            <span>Ampliar</span>
           </button>
         )}
-
-        {loading && (
-          <div className="loading">
-            <span className="spinner" /> Lendo os blocos...
-          </div>
-        )}
-
-        {result?.output || result?.error ? (
-          <CodePanel
-            title={result.error ? 'Erro' : 'Saída'}
-            value={
-              result.error
-                ? `${result.output ? `${result.output}\n\n` : ''}${result.error}`
-                : result.output
-            }
-            error={Boolean(result.error)}
-            onCopy={() => copyText(result.error || result.output)}
-          />
-        ) : null}
-
-        {(result?.pseudocode || result?.python) && (
-          <section className="panel code-panel">
-            <div className="code-toolbar">
-              <div
-                className="toggle"
-                role="tablist"
-                aria-label="Linguagem do código"
-              >
-                <button
-                  type="button"
-                  className={view === 'pseudo' ? 'active' : ''}
-                  onClick={() => setView('pseudo')}
-                >
-                  Pseudocódigo
-                </button>
-                <button
-                  type="button"
-                  className={view === 'python' ? 'active' : ''}
-                  onClick={() => setView('python')}
-                >
-                  Python
-                </button>
-              </div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => copyText(code)}
-                disabled={!code}
-                title="Copiar código"
-                aria-label="Copiar código"
-              >
-                <MdContentCopy aria-hidden="true" focusable="false" />
-              </button>
-            </div>
-            <pre className="code-content">{code}</pre>
-          </section>
-        )}
-
-        {message && <p className="toast">{message}</p>}
       </div>
 
-      {zoom && (
-        <div
-          ref={modalRef}
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          tabIndex={-1}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setZoom(false)
+      <div
+        className={`result-column ${step ? 'stepping' : ''}`}
+        aria-live="polite"
+        aria-busy={loading}
+      >
+        {loading && (
+          <p className="loading">
+            <span className="spinner" /> Lendo os blocos...
+          </p>
+        )}
+
+        {result?.error && !step && (
+          <ErrorPanel
+            title={result.error}
+            help={result.help}
+            language={language}
+          />
+        )}
+
+        {(output || step) && (
+          <CodePanel
+            variant="output"
+            header={<h2>Saída</h2>}
+            value={output}
+            placeholder="Nada foi mostrado ainda."
+            followEnd={Boolean(step)}
+            onCopy={copyText}
+          />
+        )}
+
+        {result?.pseudocode && (
+          <CodePanel
+            variant="code"
+            header={
+              <GlassToggle
+                legend="Linguagem do código"
+                options={LANGUAGES}
+                value={language}
+                onChange={setLanguage}
+              />
             }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              setZoom(false)
-            }
-          }}
-        >
-          <img src={image} alt="Algoritmo ampliado" />
-          <button
-            type="button"
-            className="close-button"
-            onClick={() => setZoom(false)}
+            value={result[language]}
+            language={language}
+            errorLine={errorLine}
+            currentLine={currentLine}
+            placeholder="O Python aparece aqui quando o algoritmo estiver completo."
+            onCopy={copyText}
           >
-            Fechar
-          </button>
-        </div>
-      )}
+            {steps.length > 0 && (
+              <Stepper
+                steps={steps}
+                index={stepIndex}
+                onChange={setStepIndex}
+              />
+            )}
+          </CodePanel>
+        )}
+      </div>
+
+      <p className="toast" role="status">
+        {message}
+      </p>
+
+      {zoom && <ZoomDialog src={image} onClose={() => setZoom(false)} />}
     </main>
   )
 }
