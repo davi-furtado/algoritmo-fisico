@@ -52,6 +52,7 @@ algoritmo-fisico/
 │   ├── blocks.pdf                 # Blocos físicos para impressão
 │   ├── problems.pdf               # Exercícios de lógica
 │   ├── generator.py               # Geração dos marcadores
+│   ├── pdf.py                     # Desenho do blocks.pdf
 │   └── arucos/                    # PNGs dos marcadores gerados
 ├── core/
 │   ├── blocks.json                # Mapeamento usado pelo núcleo
@@ -85,6 +86,8 @@ algoritmo-fisico/
     ├── api_multiple.py            # Testes da API com várias imagens
     ├── core.py                    # Testes do núcleo
     ├── core_multiple.py           # Testes do núcleo com várias imagens
+    ├── test_api.py                # Teste de integração da API com o site
+    ├── test_blocks.py             # Testes automáticos do kit de blocos
     ├── test_core.py               # Testes automáticos do núcleo
     └── results.json               # Resultados esperados ou registrados
 ```
@@ -195,10 +198,11 @@ condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
 ## Testes
 
 ```powershell
-uv run python -m unittest tests/test_core.py
+uv run python -m unittest discover tests
 ```
 
-Os testes conferem as regras do interpretador e comparam a leitura das fotos de
+Os testes conferem a API com o site, o kit de blocos e as regras do
+interpretador, e comparam a leitura das fotos de
 `pics/` com `tests/results.json`. Quando uma mudança no resultado for
 intencional, atualize esse arquivo com `uv run tests/core_multiple.py`.
 
@@ -212,7 +216,14 @@ atualizar os marcadores:
 uv run python blocks/generator.py
 ```
 
-`blocks/blocks.pdf` contém os blocos prontos para impressão e
+`blocks/blocks.pdf` contém um kit de blocos em 4 folhas. Imprima em A4, deitado,
+no tamanho real (100%). As cores, os textos e a quantidade de cada peça ficam em
+`blocks/pdf.py`; depois de alterar, gere o arquivo de novo:
+
+```powershell
+uv run blocks/pdf.py
+```
+
 `blocks/problems.pdf` contém exercícios para montagem e teste dos algoritmos.
 
 ## Licença

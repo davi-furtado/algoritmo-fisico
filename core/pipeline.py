@@ -49,7 +49,7 @@ def process_image(image) -> dict[str, str | None]:
     if not clean.strip():
         result["error"] = (
             "Encontrei blocos na foto, mas eles não formam um algoritmo. "
-            "Verifique se o 'INICIO' e o 'fim' estão na foto."
+            "Verifique se o 'INÍCIO' e o 'FIM' estão na foto."
         )
         return result
 

@@ -14,5 +14,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "reportlab>=5.1.0",
     "ruff>=0.16.8",
 ]
