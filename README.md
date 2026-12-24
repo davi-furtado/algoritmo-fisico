@@ -216,8 +216,9 @@ atualizar os marcadores:
 uv run python blocks/generator.py
 ```
 
-`blocks/blocks.pdf` contém um kit de blocos em 4 folhas. Imprima em A4, deitado,
-no tamanho real (100%). As cores, os textos e a quantidade de cada peça ficam em
+`blocks/blocks.pdf` contém um kit de blocos em 6 folhas. Imprima em A4, deitado,
+no tamanho real (100%), de preferência em papel grosso ou plastificado. As
+menores peças medem 36 × 20 mm; para um kit ainda maior, imprima em A3 com 141%. As cores, os textos e a quantidade de cada peça ficam em
 `blocks/pdf.py`; depois de alterar, gere o arquivo de novo:
 
 ```powershell

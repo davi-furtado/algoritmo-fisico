@@ -2,9 +2,8 @@
 
 Uso: uv run blocks/pdf.py
 
-As medidas estão em unidades de 1/3 de ponto: é a escala em que o kit cabe em
-A4 no tamanho real. Para mudar textos, cores ou quantidades, edite CORES e
-criar_kit().
+As medidas estão em milímetros, no tamanho real da peça impressa em A4. Para
+mudar textos, cores ou quantidades, edite CORES e criar_kit().
 """
 
 import json
@@ -14,6 +13,7 @@ from pathlib import Path
 from generator import sanitize_filename
 from reportlab.lib.colors import Color, HexColor, white
 from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -22,11 +22,10 @@ PASTA = Path(__file__).resolve().parent
 FONTE_TTF = PASTA.parent / "frontend" / "public" / "JetBrainsMonoNL-Bold.ttf"
 FONTE = "JetBrainsMono"
 
-ESCALA = 1 / 3
-LARGURA_PAGINA, ALTURA_PAGINA = (lado / ESCALA for lado in landscape(A4))
-MARGEM = 70
-RODAPE = 40
-ESPACO = 26  # entre as peças, para a tesoura passar
+LARGURA_PAGINA, ALTURA_PAGINA = (lado / mm for lado in landscape(A4))
+MARGEM = 8
+RODAPE = 4.5
+ESPACO = 3  # entre as peças, para a tesoura passar
 
 CORES = {
     "algoritmo": HexColor("#FF3B30"),  # início e fim
@@ -41,29 +40,33 @@ CORES = {
 PRETO = HexColor("#101418")
 
 # Comandos
-ALTURA = 180
-ALTURA_FIM = 116
-RAIO = 18
-MARCADOR = 100
-MARCADOR_FIM = 88
-LETRA = 54
+ALTURA = 34
+ALTURA_FIM = 23
+RAIO = 2.5
+MARCADOR = 19
+MARCADOR_FIM = 18
+LETRA = 6
+LETRA_FACA = 5  # o "FAÇA" com três espaços não comporta letras maiores
 
 # Encaixe: o dente de baixo de uma peça entra no recorte de cima da seguinte
-ENCAIXE_X = 90
-ENCAIXE_TOPO = 110
-ENCAIXE_FUNDO = 50
-ENCAIXE_ALTURA = 34
+ENCAIXE_X = 11
+ENCAIXE_TOPO = 14
+ENCAIXE_FUNDO = 6.5
+ENCAIXE_ALTURA = 4.5
 
 # Braço que abraça os comandos de dentro de um "se" ou de um laço
-BRACO = 38
-BRACO_COMPRIMENTO = 90
+BRACO = 6
+BRACO_COMPRIMENTO = ALTURA / 2
+RAIO_BRACO = 1
 
-# Peças de encaixar nos espaços: valores são retangulares, operadores são ovais
-ALTURA_VALOR = 96
-LARGURA_VALOR = 520
-LARGURA_OPERADOR = 216
-MARCADOR_VALOR = 78
-FOLGA = 4
+# Peças de encaixar nos espaços: valores são retangulares, operadores são ovais.
+# São as mais fáceis de perder, por isso ocupam todo o tamanho possível: o
+# "FAÇA" com três espaços já usa a largura inteira do A4.
+ALTURA_VALOR = 20
+LARGURA_VALOR = 58
+LARGURA_OPERADOR = 36
+MARCADOR_VALOR = 17
+FOLGA = 0.5
 
 
 @dataclass
@@ -87,8 +90,8 @@ def _recorte(x, y, invertido=False):
     chanfro = (ENCAIXE_TOPO - ENCAIXE_FUNDO) / 2
     pontos = [
         (x, y, 0),
-        (x + chanfro, y + ENCAIXE_ALTURA, 5),
-        (x + chanfro + ENCAIXE_FUNDO, y + ENCAIXE_ALTURA, 5),
+        (x + chanfro, y + ENCAIXE_ALTURA, 0.6),
+        (x + chanfro + ENCAIXE_FUNDO, y + ENCAIXE_ALTURA, 0.6),
         (x + ENCAIXE_TOPO, y, 0),
     ]
     return pontos[::-1] if invertido else pontos
@@ -99,8 +102,8 @@ def _contorno(largura, altura, sobe=False, desce=False, ultimo=False):
     pontos = []
     if sobe:
         pontos += [
-            (0, -BRACO_COMPRIMENTO, 8),
-            (BRACO, -BRACO_COMPRIMENTO, 8),
+            (0, -BRACO_COMPRIMENTO, RAIO_BRACO),
+            (BRACO, -BRACO_COMPRIMENTO, RAIO_BRACO),
             (BRACO, 0, 0),
         ]
     else:
@@ -112,8 +115,8 @@ def _contorno(largura, altura, sobe=False, desce=False, ultimo=False):
     if desce:
         pontos += [
             (BRACO, altura, 0),
-            (BRACO, altura + BRACO_COMPRIMENTO, 8),
-            (0, altura + BRACO_COMPRIMENTO, 8),
+            (BRACO, altura + BRACO_COMPRIMENTO, RAIO_BRACO),
+            (0, altura + BRACO_COMPRIMENTO, RAIO_BRACO),
         ]
     else:
         pontos.append((0, altura, RAIO))
@@ -124,26 +127,26 @@ def _largura_texto(texto, tamanho):
     return pdfmetrics.stringWidth(texto, FONTE, tamanho)
 
 
-def comando(cor, partes, sobe=False, desce=False):
+def comando(cor, partes, sobe=False, desce=False, letra=LETRA):
     """
     Peça de comando. `partes` vai da esquerda para a direita: ("id", bloco),
     ("texto", rótulo), ("valor",) ou ("operador",).
     """
-    x = 26
+    x = 3
     itens = []
     for tipo, *dados in partes:
         if tipo == "id":
             itens.append(("marcador", x, ALTURA / 2, MARCADOR, dados[0]))
             x += MARCADOR
         elif tipo == "texto":
-            itens.append(("texto", x, ALTURA / 2, LETRA, dados[0]))
-            x += _largura_texto(dados[0], LETRA)
+            itens.append(("texto", x, ALTURA / 2, letra, dados[0]))
+            x += _largura_texto(dados[0], letra)
         else:
             largura = LARGURA_VALOR if tipo == "valor" else LARGURA_OPERADOR
             itens.append((f"espaco_{tipo}", x, ALTURA / 2, largura + 2 * FOLGA))
             x += largura + 2 * FOLGA
-        x += 16
-    largura = x + 6
+        x += 2
+    largura = x + 1
     return Peca(
         largura,
         ALTURA,
@@ -158,8 +161,8 @@ def comando(cor, partes, sobe=False, desce=False):
 def fechador(cor, bloco, texto):
     """Peças "fim": mais baixas que os comandos."""
     fecha_algoritmo = bloco == "fim"
-    x = ENCAIXE_X + BRACO + ENCAIXE_TOPO + 14
-    largura = 830
+    x = ENCAIXE_X + BRACO + ENCAIXE_TOPO + 1.5
+    largura = 100
     return Peca(
         largura,
         ALTURA_FIM,
@@ -169,7 +172,7 @@ def fechador(cor, bloco, texto):
         ),
         [
             ("marcador", x, ALTURA_FIM / 2, MARCADOR_FIM, bloco),
-            ("texto", x + MARCADOR_FIM + 20, ALTURA_FIM / 2, LETRA, texto),
+            ("texto", x + MARCADOR_FIM + 2.5, ALTURA_FIM / 2, LETRA, texto),
         ],
         acima=0 if fecha_algoritmo else BRACO_COMPRIMENTO,
         abaixo=0 if fecha_algoritmo else ENCAIXE_ALTURA,
@@ -178,17 +181,17 @@ def fechador(cor, bloco, texto):
 
 def inicio():
     """Peça "início": topo arredondado, porque nada vem antes dela."""
-    largura = 560
+    largura = 64
     contorno = [
-        (0, 0, 90),
-        (largura, 0, 90),
+        (0, 0, 11),
+        (largura, 0, 11),
         (largura, ALTURA, RAIO),
         *_recorte(ENCAIXE_X, ALTURA, invertido=True),
         (0, ALTURA, RAIO),
     ]
     itens = [
-        ("marcador", 64, ALTURA / 2, MARCADOR, "inicio"),
-        ("texto", 190, ALTURA / 2, 78, "INÍCIO"),
+        ("marcador", 8, ALTURA / 2, MARCADOR, "inicio"),
+        ("texto", 29.5, ALTURA / 2, 7.5, "INÍCIO"),
     ]
     return Peca(
         largura,
@@ -204,11 +207,11 @@ def encaixavel(cor, bloco, texto, largura=LARGURA_VALOR):
     """Valor, variável ou operador: vai dentro dos espaços dos comandos."""
     oval = largura == LARGURA_OPERADOR
     raio = ALTURA_VALOR / 2 if oval else RAIO
-    tamanho = 50 if len(texto) > 2 else 54 if oval and len(texto) == 2 else 62
-    x = 32 if oval else 12
+    tamanho = 5.8 if len(texto) > 2 else 7 if oval and len(texto) == 2 else 9
+    x = 5 if oval else 1.5
     # Texto centralizado no espaço que sobra à direita do marcador
     inicio_texto = x + MARCADOR_VALOR
-    fim = largura - (10 if oval else 0)
+    fim = largura - (2 if oval else 0)
     centro = (inicio_texto + fim) / 2
     return Peca(
         largura,
@@ -245,7 +248,8 @@ def criar_kit():
 
     def faca(resto):
         inicio_faca = [("texto", "FAÇA"), ("valor",), ("id", "vale")]
-        return comando("atribuir", [*inicio_faca, ("texto", "VALER"), *resto])
+        partes = [*inicio_faca, ("texto", "VALER"), *resto]
+        return comando("atribuir", partes, letra=LETRA_FACA)
 
     def diga(resto):
         return comando("mostrar", [("id", "mostre"), ("texto", "DIGA"), *resto])
@@ -407,7 +411,7 @@ def _tracar(canvas, contorno, x0, y0):
 def desenhar(canvas, peca, x0, y0, ids):
     """Desenha a peça com o canto do corpo em (x0, y0), y para cima."""
     contorno = _misturar(peca.cor, PRETO, 0.45)
-    canvas.setLineWidth(3)
+    canvas.setLineWidth(0.35)
     canvas.setStrokeColor(contorno)
     canvas.setFillColor(peca.cor)
     _tracar(canvas, peca.contorno, x0, y0)
@@ -429,7 +433,7 @@ def desenhar(canvas, peca, x0, y0, ids):
             altura = ALTURA_VALOR + 2 * FOLGA
             raio = altura / 2 if tipo == "espaco_operador" else RAIO + FOLGA
             canvas.setFillColor(_misturar(peca.cor, white, 0.78))
-            canvas.setLineWidth(2)
+            canvas.setLineWidth(0.25)
             canvas.roundRect(x, y - altura / 2, tamanho, altura, raio, stroke=1, fill=1)
 
 
@@ -443,11 +447,11 @@ def gerar(destino=PASTA / "blocks.pdf"):
     canvas = Canvas(str(destino), pagesize=landscape(A4), invariant=1)
     canvas.setTitle("Algoritmo Físico - blocos para imprimir")
     for numero, pagina in enumerate(paginas, 1):
-        canvas.scale(ESCALA, ESCALA)
+        canvas.scale(mm, mm)
         for peca, x, y in pagina:
             desenhar(canvas, peca, x, ALTURA_PAGINA - y, ids)
         canvas.setFillColor(HexColor("#666666"))
-        canvas.setFont(FONTE, 24)
+        canvas.setFont(FONTE, 2.8)
         canvas.drawString(
             MARGEM,
             RODAPE,
