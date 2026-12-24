@@ -189,7 +189,7 @@ FIM
 
 Código: `senao_sem_se`
 
-> Vale para um `SENÃO` dentro de um `REPITA` ou `ENQUANTO`. Fora de qualquer bloco, ele é tratado como peça solta na mesa e ignorado.
+> Acontece também quando o `SENÃO` vem depois do `FIM SE`. Só é ignorado o `SENÃO` encostado no fim de outra linha, que é uma peça solta na mesa.
 
 Algoritmo com o erro:
 
@@ -306,15 +306,24 @@ INÍCIO
 FIM
 ```
 
-### Não entendi a linha "3 + 2"
+### Não entendi a linha "VALOR 7"
 
 Código: `bloco_desconhecido`
 
-> Proteção interna: linhas sem comando são descartadas na leitura da foto, então o aluno normalmente não vê este erro.
+> Costuma ser um comando cujo quadradinho não foi lido. Peças soltas na mesa, como um número sozinho, não têm essa forma e são ignoradas.
+
+Algoritmo com o erro:
+
+```text
+INÍCIO
+  VALOR 7  ◀
+  DIGA VALOR
+FIM
+```
 
 **Por que isso acontece:** Cada linha precisa começar com um comando, que diz ao computador o que fazer.
 
-**Como consertar:** Comece a linha com um comando, como "DIGA" ou "FAÇA".
+**Como consertar:** Comece a linha com um comando, como "DIGA" ou "FAÇA". Se ele já está lá, confira se todos os quadradinhos pretos e brancos da linha apareceram inteiros na foto.
 
 Um exemplo que funciona:
 
@@ -698,7 +707,7 @@ ligar um ao outro: `DIGA` e `print` são amarelos.
 | verde | `#16c253` | `#4fe08a` | `FAÇA`, `VALER` | `=` |
 | amarelo | `#ffc800` | `#ffd43d` | `DIGA` | `print` |
 | azul | `#1a73ff` | `#86b6ff` | `SE`, `SENÃO SE`, `SENÃO`, `FIM SE` | `if`, `elif`, `else` |
-| ciano | `#00c2d1` | `#45dcea` | `REPITA`, `VEZES`, `ENQUANTO`, `FIM REPITA`, `FIM ENQUANTO` | `for`, `_`, `in`, `range`, `while` |
+| ciano | `#00c2d1` | `#45dcea` | `REPITA`, `VEZES`, `ENQUANTO`, `FIM REPITA`, `FIM ENQUANTO` | `for`, `_`, `in`, `range`, `int`, `while` |
 | laranja | `#ff8a00` | `#ffab4d` | números, `VERDADEIRO`, `FALSO` | números, `True`, `False` |
 | rosa | `#ff4fa3` | `#ff94c9` | variáveis, como `VALOR` | o mesmo nome, em minúsculas |
 | roxo | `#a03dff` | `#cda3ff` | `+` `-` `×` `/` `//` `%`, `=` `!=` `<` `>` `<=` `>=` | `+` `-` `*` `/` `//` `%`, `==` `!=` `<` `>` `<=` `>=` |

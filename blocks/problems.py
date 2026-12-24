@@ -652,7 +652,7 @@ def gerar_gabarito(destino=pdf.PASTA / "gabarito.pdf"):
             saida += f" (com {problema.escolha})"
         notas = simpleSplit(saida, TEXTO, 3.5, coluna)
         texto = 6 + len(notas) * 4.8
-        total = texto + altura * escala + 11
+        total = texto + altura * escala + 9
         lado = 0 if alturas[0] <= alturas[1] else 1
         if alturas[lado] + total > ALTURA - 5:
             canvas.showPage()

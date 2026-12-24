@@ -17,11 +17,13 @@ export function CodePanel({
   const codeRef = useRef(null)
 
   // Rola só a caixa do código, para os botões não saírem do lugar
+  const visibleLine = currentLine ?? errorLine
+  // biome-ignore lint/correctness/useExhaustiveDependencies: o texto muda com a aba
   useEffect(() => {
     const code = codeRef.current
-    const line = currentLine && code?.children[currentLine - 1]
+    const line = visibleLine && code?.children[visibleLine - 1]
     if (line) code.scrollTop = line.offsetTop - code.clientHeight / 2
-  }, [currentLine])
+  }, [visibleLine, value])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: rola quando o texto cresce
   useEffect(() => {

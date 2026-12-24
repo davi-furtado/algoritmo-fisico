@@ -9,10 +9,17 @@ import {
 
 // Roda o algoritmo linha a linha. `index` é o passo atual, ou null se desligado.
 export function Stepper({ steps, index, onChange }) {
+  const startRef = useRef(null)
   const nextRef = useRef(null)
+  const wasActive = useRef(false)
   const active = index !== null
 
   useEffect(() => {
+    // Ao sair, o foco do teclado volta para o botão que abriu
+    if (!active && wasActive.current) {
+      startRef.current.focus({ preventScroll: true })
+    }
+    wasActive.current = active
     if (!active) return
     nextRef.current.focus({ preventScroll: true })
     nextRef.current.closest('.panel').scrollIntoView({ block: 'nearest' })
@@ -21,6 +28,7 @@ export function Stepper({ steps, index, onChange }) {
   if (!active) {
     return (
       <button
+        ref={startRef}
         type="button"
         className="glass-button"
         onClick={() => onChange(0)}

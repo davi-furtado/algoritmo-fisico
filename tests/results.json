@@ -503,14 +503,14 @@
   },
   {
     "path": "pics/old/Img-19.jpeg",
-    "pseudocode": "INÍCIO\nFIM ENQUANTO\nDIGA VALOR2 SE 15\nINÍCIO\n  FAÇA REPITA RESULTADO 10 VALER 1\n    DIGA RESULTADO\n  FIM REPITA\nFIM",
+    "pseudocode": "INÍCIO\n  RESTO VALOR 0 VALOR\nFIM ENQUANTO\nDIGA VALOR2 SE 15\nINÍCIO\n  FAÇA REPITA RESULTADO 10 VALER 1\n    DIGA RESULTADO\n  FIM REPITA\nFIM",
     "python": "",
     "output": "",
-    "error": "Sobrou o bloco \"FIM ENQUANTO\"",
+    "error": "Não entendi a linha \"RESTO VALOR 0 VALOR\"",
     "help": {
-      "why": "O \"FIM ENQUANTO\" só serve para fechar um \"ENQUANTO\", e não há nenhum \"ENQUANTO\" aberto antes dele.",
-      "fix": "Tire o \"FIM ENQUANTO\" ou coloque o \"ENQUANTO\" que estava faltando.",
-      "example": "INÍCIO\n  FAÇA VALOR VALER 1\n  ENQUANTO VALOR <= 3\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
+      "why": "Cada linha precisa começar com um comando, que diz ao computador o que fazer.",
+      "fix": "Comece a linha com um comando, como \"DIGA\" ou \"FAÇA\". Se ele já está lá, confira se todos os quadradinhos pretos e brancos da linha apareceram inteiros na foto.",
+      "example": "INÍCIO\n  DIGA 9\nFIM",
       "line": 2,
       "python_line": null
     }

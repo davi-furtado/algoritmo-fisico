@@ -14,7 +14,7 @@ const WORDS = {
     atribuir: ['='],
     mostrar: ['print'],
     condicao: ['if', 'elif', 'else'],
-    laco: ['for', '_', 'in', 'range', 'while'],
+    laco: ['for', '_', 'in', 'range', 'int', 'while'],
     valor: ['True', 'False'],
     operador: ['+', '-', '*', '/', '//', '%', '==', '!=', '<', '>', '<=', '>='],
     neutro: ['pass']

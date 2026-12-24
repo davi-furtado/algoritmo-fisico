@@ -34,7 +34,7 @@ SECOES = {
         ),
         "falta_variavel": "inicio\nvale 7\nfim",
         "variavel_errada": "inicio\n3 vale 7\nfim",
-        "bloco_desconhecido": None,
+        "bloco_desconhecido": "inicio\nvalor 7\nmostre valor\nfim",
     },
     "Erros em contas e perguntas": {
         "espaco_vazio": "inicio\nmostre\nfim",
@@ -71,8 +71,8 @@ SECOES = {
 
 OBSERVACOES = {
     "bloco_desconhecido": (
-        "Proteção interna: linhas sem comando são descartadas na leitura da foto, "
-        "então o aluno normalmente não vê este erro."
+        "Costuma ser um comando cujo quadradinho não foi lido. Peças soltas na mesa, "
+        "como um número sozinho, não têm essa forma e são ignoradas."
     ),
     "blocos_demais_dentro": (
         "Proteção interna: um kit não tem peças suficientes para chegar a este limite."
@@ -82,8 +82,8 @@ OBSERVACOES = {
         "`falta_fechador`: quem falta é o fechador do bloco de dentro."
     ),
     "senao_sem_se": (
-        "Vale para um `SENÃO` dentro de um `REPITA` ou `ENQUANTO`. Fora de qualquer "
-        "bloco, ele é tratado como peça solta na mesa e ignorado."
+        "Acontece também quando o `SENÃO` vem depois do `FIM SE`. Só é ignorado o "
+        "`SENÃO` encostado no fim de outra linha, que é uma peça solta na mesa."
     ),
     "laco_infinito": (
         "É o único erro que também mostra a saída: as primeiras 8 linhas, para o "
@@ -99,7 +99,7 @@ CORES = {
     "condicao": ("`SE`, `SENÃO SE`, `SENÃO`, `FIM SE`", "`if`, `elif`, `else`"),
     "laco": (
         "`REPITA`, `VEZES`, `ENQUANTO`, `FIM REPITA`, `FIM ENQUANTO`",
-        "`for`, `_`, `in`, `range`, `while`",
+        "`for`, `_`, `in`, `range`, `int`, `while`",
     ),
     "valor": ("números, `VERDADEIRO`, `FALSO`", "números, `True`, `False`"),
     "variavel": ("variáveis, como `VALOR`", "o mesmo nome, em minúsculas"),

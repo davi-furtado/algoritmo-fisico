@@ -70,6 +70,19 @@ def _sem_blocos_grudados(linha):
     return " ".join(tokens)
 
 
+def _perdeu_o_comando(tokens):
+    """
+    Diz se a linha parece um comando cujo marcador não foi lido, como "valor 7"
+    (faltou o "VALER") ou "valor > 5" (faltou o "SE"). Ela fica no algoritmo
+    para virar um erro explicado. As peças soltas das fotos reais, como "8",
+    "- 3" e "2 9", não têm essa forma e continuam ignoradas.
+    """
+    if len(tokens) < 2:
+        return False
+    valores = [token[0].isalnum() for token in tokens]
+    return tokens[0][0].isalpha() and valores[1] or valores[:3] == [True, False, True]
+
+
 def clean(pseudocode):
     """
     Separa 'inicio'/'fim' em linhas próprias e descarta linhas que não formam
@@ -87,8 +100,9 @@ def clean(pseudocode):
         linha = linha.strip()
         if not linha:
             continue
-        comando, _ = keyword(linha.split())
-        if comando in COMANDOS or "vale" in linha.split():
+        tokens = linha.split()
+        comando, _ = keyword(tokens)
+        if comando in COMANDOS or "vale" in tokens or _perdeu_o_comando(tokens):
             validas.append(_sem_blocos_grudados(linha))
 
     # O algoritmo é o que está entre o "inicio" e o primeiro "fim". Blocos
@@ -153,10 +167,35 @@ def indent_pseudocode(pseudocode):
     )
 
 
+COMPARADORES = {"==", "!=", "<", ">", "<=", ">="}
+
+
 def _expr_para_python(expressao):
+    # Em Python, "5 > 3 > 1" faz duas comparações ao mesmo tempo. Os parênteses
+    # mantêm a ordem do interpretador, da esquerda para a direita.
+    tokens = expressao.split()
+    sinais = [i for i, token in enumerate(tokens) if token in COMPARADORES]
+    if len(sinais) > 1:
+        aberturas = "(" * (len(sinais) - 1)
+        for i in sinais[1:]:
+            tokens[i - 1] += ")"
+        expressao = aberturas + " ".join(tokens)
     expressao = re.sub(r"\bverdadeiro\b", "True", expressao)
     expressao = re.sub(r"\bfalso\b", "False", expressao)
     return expressao
+
+
+def _podem_ser_quebradas(linhas):
+    """Variáveis que recebem, direta ou indiretamente, o resultado de um "/"."""
+    contas = [
+        (tokens[0], tokens[2:])
+        for tokens in map(str.split, linhas)
+        if tokens[1:2] == ["vale"]
+    ]
+    quebradas = {"/"}
+    while novas := {n for n, conta in contas if quebradas & {*conta}} - quebradas:
+        quebradas |= novas
+    return quebradas
 
 
 def to_python(pseudocode):
@@ -171,6 +210,8 @@ def python_lines(pseudocode):
     """
     linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
     niveis = [max(n - 1, 0) for n in indentation_levels(linhas)]
+
+    quebradas = _podem_ser_quebradas(linhas)
 
     resultado = []
     corpo_vazio = None  # recuo do corpo de um bloco que ainda não tem comando
@@ -204,7 +245,10 @@ def python_lines(pseudocode):
         elif comando == "enquanto":
             python = f"{recuo}while {_expr_para_python(args)}:"
         elif comando == "repita":
-            python = f"{recuo}for _ in range({_expr_para_python(args)}):"
+            vezes = _expr_para_python(args)
+            if quebradas & {*argumentos}:
+                vezes = f"int({vezes})"  # range não aceita 4.0, o resultado de 8 / 2
+            python = f"{recuo}for _ in range({vezes}):"
         else:
             continue  # "inicio" e fechadores não existem em Python
         resultado.append((python, posicao))

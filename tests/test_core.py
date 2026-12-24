@@ -1,4 +1,6 @@
 import ast
+import contextlib
+import io
 import json
 import sys
 import unittest
@@ -307,6 +309,88 @@ class TestLinhaDoErro(unittest.TestCase):
         self.assertEqual(resultado["python"], "")
         self.assertEqual(resultado["help"]["line"], 2)
         self.assertIsNone(resultado["help"]["python_line"])
+
+
+class TestAchadosDaRevisao(unittest.TestCase):
+    def processar(self, *linhas):
+        texto = "\n".join(["inicio", *linhas, "fim"])
+        with mock.patch.object(reader, "read_blocks", return_value=texto):
+            return pipeline.process_image(None)
+
+    def conferir_erro(self, linhas, titulo, linha):
+        resultado = self.processar(*linhas)
+        self.assertEqual(resultado["error"], titulo)
+        self.assertEqual(resultado["help"]["line"], linha)
+        self.assertEqual((resultado["output"], resultado["python"]), ("", ""))
+
+    def test_senao_depois_do_fim_se(self):
+        depois = ("se 9 > 5", "mostre 1", "fim se")
+        titulo = 'O "SENÃO" está fora de um "SE"'
+        self.conferir_erro((*depois, "senao", "mostre 0"), titulo, 5)
+        self.conferir_erro(("senao", "mostre 0"), titulo, 2)
+        self.conferir_erro(
+            (*depois, "senao se 1 > 3", "mostre 2", "fim se"),
+            'O "SENÃO SE" está fora de um "SE"',
+            5,
+        )
+
+    def test_conta_errada_em_linha_que_nao_seria_executada(self):
+        for linha, titulo in {
+            "valor vale": 'Ficou um espaço vazio no bloco "VALER"',
+            "mostre": 'Ficou um espaço vazio no bloco "DIGA"',
+            "mostre 3 +": 'Falta um valor depois do sinal "+"',
+            "mostre 3 2": 'Falta um sinal entre "3" e "2"',
+        }.items():
+            with self.subTest(linha):
+                self.conferir_erro(
+                    ("se 1 > 2", linha, "senao", "mostre 1", "fim se"), titulo, 3
+                )
+
+    def test_comando_com_marcador_nao_lido(self):
+        for linha in ("valor 7", "valor > 5", "3 + 2"):
+            with self.subTest(linha):
+                self.conferir_erro(
+                    (linha, "mostre 1"), f'Não entendi a linha "{linha.upper()}"', 2
+                )
+
+    def test_pecas_soltas_continuam_ignoradas(self):
+        for linha in ("8", "- 3", "2 9", "resultado", ">= >="):
+            with self.subTest(linha):
+                resultado = self.processar(linha, "mostre 1")
+                self.assertEqual((resultado["error"], resultado["output"]), (None, "1"))
+
+    def test_repita_com_divisao_funciona_em_python(self):
+        for linhas in (
+            ("repita 8 / 4", "mostre 1", "fim repita"),
+            (
+                "valor vale 8 / 4",
+                "resto vale valor + 1",
+                "repita resto",
+                "mostre 1",
+                "fim repita",
+            ),
+        ):
+            with self.subTest(linhas):
+                resultado = self.processar(*linhas)
+                tela = io.StringIO()
+                with contextlib.redirect_stdout(tela):
+                    exec(resultado["python"], {})  # noqa: S102
+                self.assertEqual(tela.getvalue().strip(), resultado["output"])
+
+    def test_repita_sem_divisao_fica_simples(self):
+        python = self.processar("repita 3", "mostre 1", "fim repita")["python"]
+        self.assertIn("range(3)", python)
+
+    def test_comparacao_dupla_e_igual_em_python(self):
+        resultado = self.processar("mostre 5 > 3 > 1 + 1")
+        self.assertEqual(resultado["output"], "FALSO")
+        self.assertEqual(resultado["python"], "print((5 > 3) > 1 + 1)")
+
+    def test_textos_sem_ingles_e_com_virgula(self):
+        passos = self.processar("repita verdadeiro", "mostre 1", "fim repita")["steps"]
+        self.assertEqual(passos[1]["text"], "Começa a volta 1 de 1.")
+        self.assertEqual(self.processar("mostre 10 / 3")["output"], "3,3333333333")
+        self.assertEqual(self.processar("mostre 1000 / 10")["output"], "100")
 
 
 class TestTextoDosBlocos(unittest.TestCase):

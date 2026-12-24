@@ -66,10 +66,6 @@ def _valor_do_token(token, variaveis):
         return False
     if token.isdigit():
         return int(token)
-    if token in CONTAS:
-        raise ErroDeAlgoritmo("conta_incompleta", lado="antes", sinal=rotulo(token))
-    if token in PALAVRAS_DE_COMANDO:
-        raise ErroDeAlgoritmo("bloco_sobrando", bloco=rotulo(token))
     if token in variaveis:
         return variaveis[token]
     raise ErroDeAlgoritmo("variavel_sem_valor", bloco=rotulo(token), variavel=token)
@@ -89,10 +85,6 @@ def _avaliar_nivel(tokens, variaveis, operadores, proximo_nivel):
     valor = proximo_nivel(tokens, variaveis)
     while tokens and tokens[0] in operadores:
         sinal = tokens.pop(0)
-        if not tokens or tokens[0] in CONTAS:
-            raise ErroDeAlgoritmo(
-                "conta_incompleta", lado="depois", sinal=rotulo(sinal)
-            )
         direita = proximo_nivel(tokens, variaveis)
         valor = _aplicar(sinal, valor, direita)
     return valor
@@ -110,28 +102,47 @@ def _soma(tokens, variaveis):
     return _avaliar_nivel(tokens, variaveis, ADITIVOS, _produto)
 
 
-def avaliar(tokens, variaveis, bloco, linha):
+def avaliar(tokens, variaveis, linha):
     """
-    Avalia uma expressão já quebrada em tokens. `bloco` é o comando que precisa
-    dela e `linha`, a posição dele, para o erro apontar o lugar certo.
+    Avalia uma expressão já conferida por conferir_expressao(). `linha` é a
+    posição do comando, para o erro apontar o lugar certo.
     """
-    restante = list(tokens)
     try:
-        if not restante:
-            raise ErroDeAlgoritmo("espaco_vazio", bloco=rotulo(bloco))
-        valor = _avaliar_nivel(restante, variaveis, COMPARADORES, _soma)
-        if restante:
-            sobra = restante[0]
-            if sobra in PALAVRAS_DE_COMANDO:
-                raise ErroDeAlgoritmo("bloco_sobrando", bloco=rotulo(sobra))
-            antes = tokens[len(tokens) - len(restante) - 1]
-            raise ErroDeAlgoritmo(
-                "falta_sinal", antes=rotulo(antes), depois=rotulo(sobra)
-            )
+        return _avaliar_nivel(list(tokens), variaveis, COMPARADORES, _soma)
     except ErroDeAlgoritmo as erro:
         erro.linha = linha
         raise
-    return valor
+
+
+def conferir_expressao(tokens, bloco, linha):
+    """
+    Confere se valores e sinais se alternam, sem fazer a conta. Assim o erro
+    aparece mesmo numa linha que nunca chegaria a ser executada. `bloco` é o
+    comando que precisa da expressão.
+    """
+    if not tokens:
+        raise ErroDeAlgoritmo("espaco_vazio", linha, bloco=rotulo(bloco))
+
+    anterior = None
+    for token in tokens:
+        if token in PALAVRAS_DE_COMANDO:
+            raise ErroDeAlgoritmo("bloco_sobrando", linha, bloco=rotulo(token))
+        espera_valor = anterior is None or anterior in CONTAS
+        if espera_valor and token in CONTAS:
+            lado, sinal = ("depois", anterior) if anterior else ("antes", token)
+            raise ErroDeAlgoritmo(
+                "conta_incompleta", linha, lado=lado, sinal=rotulo(sinal)
+            )
+        if not espera_valor and token not in CONTAS:
+            raise ErroDeAlgoritmo(
+                "falta_sinal", linha, antes=rotulo(anterior), depois=rotulo(token)
+            )
+        anterior = token
+
+    if anterior in CONTAS:
+        raise ErroDeAlgoritmo(
+            "conta_incompleta", linha, lado="depois", sinal=rotulo(anterior)
+        )
 
 
 # --------------------------------------------------------------------------
@@ -235,8 +246,7 @@ def montar(linhas, posicao=0, abertos=()):
 
         if comando in FECHADORES or comando in ("senao", "senao se"):
             if not abertos and comando in ("senao", "senao se"):
-                posicao += 1  # bloco solto
-                continue
+                raise ErroDeAlgoritmo("senao_sem_se", posicao, bloco=rotulo(comando))
             if not abertos and comando != "fim":
                 abertura = rotulo(comando.removeprefix("fim "))
                 raise ErroDeAlgoritmo("fechador_sobrando", posicao, abertura=abertura)
@@ -292,9 +302,30 @@ def montar(linhas, posicao=0, abertos=()):
             comandos.append((comando, inicio, expressao, corpo, posicao - 1))
 
         else:
-            raise ErroDeAlgoritmo("bloco_desconhecido", posicao, bloco=linha.strip())
+            bloco = " ".join(rotulo(token) for token in tokens)
+            raise ErroDeAlgoritmo("bloco_desconhecido", posicao, bloco=bloco)
 
     return comandos, posicao
+
+
+def _conferir_expressoes(comandos):
+    """Confere todas as contas e perguntas, na ordem em que estão na mesa."""
+    for tipo, linha, *partes in comandos:
+        if tipo == "atribuir":
+            conferir_expressao(partes[1], "vale", linha)
+        elif tipo == "mostrar":
+            conferir_expressao(partes[0], "mostre", linha)
+        elif tipo == "se":
+            ramos, senao, _ = partes
+            for comando, linha_do_ramo, condicao, corpo in ramos:
+                conferir_expressao(condicao, comando, linha_do_ramo)
+                _conferir_expressoes(corpo)
+            if senao:
+                _conferir_expressoes(senao[1])
+        else:
+            expressao, corpo, _ = partes
+            conferir_expressao(expressao, tipo, linha)
+            _conferir_expressoes(corpo)
 
 
 def montar_algoritmo(pseudocode):
@@ -308,6 +339,7 @@ def montar_algoritmo(pseudocode):
     comandos, posicao = montar(linhas)
     if posicao == len(linhas):
         raise ErroDeAlgoritmo("falta_fim")
+    _conferir_expressoes(comandos)
     return comandos, posicao
 
 
@@ -373,20 +405,19 @@ def _formatar(valor):
         return "VERDADEIRO"
     if valor is False:
         return "FALSO"
-    if isinstance(valor, float) and valor.is_integer():
-        return str(int(valor))
+    if isinstance(valor, float):
+        # Vírgula, como na escola, e sem as casas todas de 10 / 3
+        return f"{valor:.10f}".rstrip("0").rstrip(".").replace(".", ",")
     return str(valor)
 
 
 def _numero_de_vezes(expressao, variaveis, linha):
-    vezes = avaliar(expressao, variaveis, "repita", linha)
-    if isinstance(vezes, float) and vezes.is_integer():
-        return int(vezes)  # 8 / 2 dá 4.0, que é um número de vezes válido
-    if not isinstance(vezes, int):
-        # Vírgula, como na escola, e sem as casas todas de 10 / 3
+    vezes = avaliar(expressao, variaveis, linha)
+    if vezes != int(vezes):
         texto = f"{vezes:.2f}".rstrip("0").replace(".", ",")
         raise ErroDeAlgoritmo("vezes_quebradas", linha, vezes=texto)
-    return vezes
+    # 8 / 2 dá 4.0, que é um número de vezes válido, e VERDADEIRO vale 1
+    return int(vezes)
 
 
 # ----- Explicações de cada passo ------------------------------------------
@@ -457,7 +488,7 @@ def _executar(comandos, estado):
 
         if tipo == "atribuir":
             nome, expressao = partes
-            valor = avaliar(expressao, variaveis, "vale", linha)
+            valor = avaliar(expressao, variaveis, linha)
             # A conta é explicada com o valor que a variável tinha antes dela
             antes = dict(variaveis)
             variaveis[nome] = valor
@@ -468,7 +499,7 @@ def _executar(comandos, estado):
 
         elif tipo == "mostrar":
             (expressao,) = partes
-            valor = avaliar(expressao, variaveis, "mostre", linha)
+            valor = avaliar(expressao, variaveis, linha)
             texto = _formatar(valor)
             if len(estado.saida) <= LIMITE_LINHAS_SAIDA:
                 estado.saida.append(texto)
@@ -487,8 +518,8 @@ def _escolher(ramos, senao, fim, estado):
     proximos = [comando for comando, *_ in ramos[1:]]
     proximos.append("senao" if senao else "fim se")
 
-    for (comando, linha, condicao, corpo), proximo in zip(ramos, proximos):
-        valor = avaliar(condicao, estado.variaveis, comando, linha)
+    for (_, linha, condicao, corpo), proximo in zip(ramos, proximos):
+        valor = avaliar(condicao, estado.variaveis, linha)
         dados = (condicao, estado.variaveis, valor)
         destino = f'pula para o "{rotulo(proximo)}"'
         estado.anotar(linha, _explicar_pergunta, *dados, "entra aqui", destino)
@@ -513,7 +544,7 @@ def _repetir(tipo, linha, expressao, corpo, fim, estado):
         if tipo == "repita":
             estado.anotar(linha, _explicar_repita, voltas + 1, vezes)
             return voltas < vezes
-        valor = avaliar(expressao, estado.variaveis, "enquanto", linha)
+        valor = avaliar(expressao, estado.variaveis, linha)
         dados = (expressao, estado.variaveis, valor)
         entrada = f"começa a volta {voltas + 1}"
         estado.anotar(linha, _explicar_pergunta, *dados, entrada, "sai da repetição")

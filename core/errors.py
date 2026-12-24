@@ -116,7 +116,9 @@ ERROS = {
     "bloco_desconhecido": Explicacao(
         'Não entendi a linha "{bloco}"',
         "Cada linha precisa começar com um comando, que diz ao computador o que fazer.",
-        'Comece a linha com um comando, como "DIGA" ou "FAÇA".',
+        'Comece a linha com um comando, como "DIGA" ou "FAÇA". Se ele já está lá, '
+        "confira se todos os quadradinhos pretos e brancos da linha apareceram "
+        "inteiros na foto.",
         "mostre 9",
     ),
     # ----- Contas e perguntas ---------------------------------------------
