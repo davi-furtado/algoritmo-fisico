@@ -22,6 +22,9 @@ em português, apontando o que faltou.
 
 LIMITE_PASSOS = 200_000
 LIMITE_LINHAS_SAIDA = 200
+# Sem este limite, "valor vale valor * valor" dentro de um laço cria números
+# gigantes que travam o computador antes de o limite de passos ser atingido.
+LIMITE_NUMERO = 10**15
 
 
 class ErroDeAlgoritmo(Exception):
@@ -50,6 +53,13 @@ def _valor_do_token(token, variaveis):
 
 
 def _aplicar(operador, a, b):
+    resultado = _calcular(operador, a, b)
+    if abs(resultado) > LIMITE_NUMERO:
+        raise ErroDeAlgoritmo("O resultado da conta ficou grande demais.")
+    return resultado
+
+
+def _calcular(operador, a, b):
     try:
         if operador == "+":
             return a + b
@@ -180,7 +190,8 @@ def _fechar(linhas, posicao, esperado, abertura):
     if atual == esperado:
         return posicao + 1
     if atual == "fim":
-        return posicao
+        # Havendo outro "fim" adiante, este fecha só o bloco de dentro.
+        return posicao + 1 if "fim" in linhas[posicao + 1 :] else posicao
 
     raise ErroDeAlgoritmo(f'Faltou o bloco "{esperado}" para fechar o "{abertura}".')
 
@@ -190,10 +201,10 @@ def montar(linhas, posicao=0, dentro_de=None):
     Transforma a lista de linhas numa árvore de comandos.
     Devolve (lista_de_comandos, proxima_posicao).
 
-    O "fim" é tolerante: ele fecha qualquer bloco que ainda esteja aberto.
+    O último "fim" é tolerante: fecha qualquer bloco que ainda esteja aberto.
     Isso porque, na prática, as crianças fecham o algoritmo inteiro com um
     único bloco "fim" em vez de usar "fim repita" e depois "fim". Quando um
-    bloco interno se fecha com "fim", ele não consome a linha, deixando que
+    bloco interno se fecha com o último "fim", ele não consome a linha, deixando que
     os blocos de fora se fechem também, em cascata.
     """
     comandos = []
@@ -217,7 +228,7 @@ def montar(linhas, posicao=0, dentro_de=None):
             variavel, expressao = linha.split("vale", 1)
             nome = variavel.strip()
             if not nome:
-                raise ErroDeAlgoritmo('Falta o bloco da variável antes de "vale".')
+                raise ErroDeAlgoritmo('Faltou a variável no bloco "FAÇA ... VALER".')
             comandos.append(("atribuir", nome, _limpar_expressao(expressao.split())))
             posicao += 1
 
@@ -307,7 +318,7 @@ def _executar(comandos, estado):
 
         elif tipo == "mostrar":
             valor = avaliar(comando[1], estado.variaveis)
-            if len(estado.saida) < LIMITE_LINHAS_SAIDA:
+            if len(estado.saida) <= LIMITE_LINHAS_SAIDA:
                 estado.saida.append(_formatar(valor))
 
         elif tipo == "se":
@@ -323,6 +334,8 @@ def _executar(comandos, estado):
         elif tipo == "repita":
             _, quantidade, corpo = comando
             vezes = avaliar(quantidade, estado.variaveis)
+            if isinstance(vezes, float) and vezes.is_integer():
+                vezes = int(vezes)  # 8 / 2 dá 4.0, que é um número de vezes válido
             if not isinstance(vezes, int):
                 raise ErroDeAlgoritmo('O "repita" precisa de um número de vezes.')
             for _ in range(max(vezes, 0)):
@@ -359,7 +372,7 @@ def execute(pseudocode):
     except RecursionError:
         return "", "O algoritmo ficou fundo demais e precisou ser interrompido."
 
-    if len(estado.saida) >= LIMITE_LINHAS_SAIDA:
+    if len(estado.saida) > LIMITE_LINHAS_SAIDA:
         return "\n".join(estado.saida[:LIMITE_LINHAS_SAIDA]) + "\n...", None
 
     return "\n".join(estado.saida), None

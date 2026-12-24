@@ -7,10 +7,21 @@ funcionam por dentro. Se um dia a leitura mudar, muda aqui e as três frentes
 mudam juntas.
 """
 
+import ast
+
 import cv2
 import numpy as np
 
 from . import converter, interpreter, reader
+
+
+def _python_valido(codigo):
+    """Algoritmo incompleto gera Python quebrado, que não deve ser mostrado."""
+    try:
+        ast.parse(codigo)
+    except SyntaxError:
+        return False
+    return True
 
 
 def process_image(image) -> dict[str, str | None]:
@@ -38,12 +49,13 @@ def process_image(image) -> dict[str, str | None]:
     if not clean.strip():
         result["error"] = (
             "Encontrei blocos na foto, mas eles não formam um algoritmo. "
-            "Verifique se o 'inicio' e o 'fim' estão na foto."
+            "Verifique se o 'INICIO' e o 'fim' estão na foto."
         )
         return result
 
     result["pseudocode"] = converter.indent_pseudocode(clean)
-    result["python"] = converter.to_python(clean)
+    python = converter.to_python(clean)
+    result["python"] = python if _python_valido(python) else ""
 
     output, error = interpreter.execute(clean)
     result["output"] = output
@@ -54,7 +66,7 @@ def process_image(image) -> dict[str, str | None]:
     if not error and not output.strip():
         result["error"] = (
             "O algoritmo rodou, mas não mostrou nada. "
-            'Faltou o bloco "mostre" ou algum bloco ficou fora da foto?'
+            'Faltou o bloco "DIGA" ou algum bloco ficou fora da foto?'
         )
 
     return result

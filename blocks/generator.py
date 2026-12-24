@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 import cv2
 from cv2 import aruco
@@ -98,4 +99,5 @@ def generate_aruco_markers(
 
 
 if __name__ == "__main__":
-    generate_aruco_markers()
+    pasta = Path(__file__).resolve().parent
+    generate_aruco_markers(str(pasta / "blocks.json"), str(pasta / "arucos"))

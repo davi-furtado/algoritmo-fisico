@@ -1,5 +1,4 @@
 import asyncio
-import uuid
 from pathlib import Path
 from typing import Annotated
 
@@ -13,7 +12,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 
 from core import pipeline
-from schemas import *
+from schemas import ConversionResponse, ErrorResponse, ValidationErrorResponse
 
 # Instância principal da aplicação FastAPI
 app = FastAPI(
@@ -64,10 +63,9 @@ async def convert(
 ) -> ConversionResponse:
     """Processa o upload de uma imagem contendo marcadores ArUco de pseudocódigo.
 
-    A função valida o tipo do arquivo, salva-o temporariamente em disco, lê os marcadores
-    ArUco para gerar o pseudocódigo, converte-o para Python, executa o código com
-    segurança e retorna o resultado. O arquivo temporário é garantidamente removido
-    ao final.
+    A função valida o tipo do arquivo, lê os marcadores ArUco para gerar o pseudocódigo,
+    converte-o para Python, interpreta o algoritmo e retorna o resultado. A imagem é
+    processada em memória, sem ser gravada em disco.
 
     Args:
         file (UploadFile): O arquivo de imagem enviado via formulário (`multipart/form-data`).
@@ -102,27 +100,17 @@ async def convert(
             detail="Formato de arquivo não suportado. Use JPG, JPEG, PNG, BMP ou WEBP.",
         )
 
-    # Criação do arquivo temporário com identificador único
-    filepath = Path(f"/tmp/{uuid.uuid4()}{ext}")
-    filepath.parent.mkdir(parents=True, exist_ok=True)
-
     try:
         content = await file.read()
-        await asyncio.to_thread(filepath.write_bytes, content)
-
-        return ConversionResponse(**pipeline.process_file(filepath))
-    except HTTPException:
-        raise
+        # Em outra thread, para um envio demorado não travar os demais
+        result = await asyncio.to_thread(pipeline.process_bytes, content)
     except (OSError, RuntimeError, TypeError, ValueError) as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(error),
+            detail=f"Erro interno ao processar a imagem. ({error})",
         ) from error
 
-    finally:
-        # Garante a limpeza do arquivo de imagem do disco
-        if filepath.exists():
-            filepath.unlink()
+    return ConversionResponse(**result)
 
 
 if __name__ == "__main__":

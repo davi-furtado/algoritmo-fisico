@@ -1,130 +1,97 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { MdAdd, MdContentCopy } from 'react-icons/md'
+import { useEffect, useRef, useState } from 'react'
+import { MdImage, MdPhotoCamera } from 'react-icons/md'
+import { convertImage } from './api'
+import { copyToClipboard } from './clipboard'
 import { ActionButton } from './components/ActionButton'
 import { CodePanel } from './components/CodePanel'
+import { ZoomDialog } from './components/ZoomDialog'
 
-const API_URL = `${(import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')}/`
+const ACCEPTED_TYPES = 'image/jpeg,image/png,image/bmp,image/webp'
+const LANGUAGES = [
+  ['pseudocode', 'Pseudocódigo'],
+  ['python', 'Python']
+]
 
 export default function App() {
-  const inputRef = useRef(null)
-  const modalRef = useRef(null)
+  const galleryRef = useRef(null)
+  const cameraRef = useRef(null)
   const toastTimeoutRef = useRef(null)
 
   const [image, setImage] = useState(null)
   const [result, setResult] = useState(null)
-  const [view, setView] = useState('pseudo')
+  const [language, setLanguage] = useState('pseudocode')
   const [loading, setLoading] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [message, setMessage] = useState('')
 
-  const code = useMemo(
-    () => (view === 'pseudo' ? result?.pseudocode : result?.python) || '',
-    [result, view]
-  )
+  // Libera a memória da foto anterior quando ela é trocada
+  useEffect(() => () => URL.revokeObjectURL(image), [image])
 
-  // Gerencia o foco do modal para a tecla Escape funcionar
-  useEffect(() => {
-    if (zoom) {
-      modalRef.current?.focus()
-    }
-  }, [zoom])
-
-  function showToast(text) {
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current)
-    }
-    setMessage(text)
-    toastTimeoutRef.current = setTimeout(() => {
-      setMessage('')
-    }, 1800)
-  }
-
-  async function processImage(file) {
+  async function chooseImage(event) {
+    const file = event.target.files?.[0]
+    // Permite escolher de novo o mesmo arquivo
+    event.target.value = ''
     if (!file) return
 
-    // Libera a memória da imagem anterior antes de carregar a nova
-    setImage((prevImage) => {
-      if (prevImage) URL.revokeObjectURL(prevImage)
-      return URL.createObjectURL(file)
-    })
-
+    setImage(URL.createObjectURL(file))
     setResult(null)
-    setMessage('')
     setLoading(true)
-
-    const form = new FormData()
-    form.append('file', file)
-
-    try {
-      const response = await fetch(API_URL, { method: 'POST', body: form })
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          typeof data.detail === 'string'
-            ? data.detail
-            : JSON.stringify(data.detail || data)
-        )
-      }
-
-      setResult(data)
-      setView('pseudo')
-    } catch (error) {
-      setResult({
-        error: `Erro ao conectar com o servidor: ${error.message}`,
-        output: '',
-        pseudocode: '',
-        python: ''
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  function chooseImage(event) {
-    processImage(event.target.files?.[0])
-    event.target.value = ''
+    setResult(await convertImage(file))
+    setLoading(false)
   }
 
   async function copyText(value) {
-    if (!value) return
+    let text = 'Copiado!'
     try {
-      await navigator.clipboard.writeText(value)
-      showToast('Copiado para a área de transferência.')
+      await copyToClipboard(value)
     } catch {
-      showToast('Não foi possível copiar o conteúdo.')
+      text = 'Não foi possível copiar.'
     }
+    clearTimeout(toastTimeoutRef.current)
+    setMessage(text)
+    toastTimeoutRef.current = setTimeout(() => setMessage(''), 1800)
   }
 
   return (
-    <main className="app-shell">
-      <div className="app-card">
-        <header className="app-header">
-          <div>
-            <p className="eyebrow">LEITOR DE ALGORITMOS FÍSICOS</p>
-            <h1>Algoritmo Físico</h1>
-            <p>
-              Fotografe o algoritmo montado com os blocos e transforme-o em
-              Python.
-            </p>
-          </div>
-          <span
-            className="status-dot"
-            role="status"
-            aria-label="Aplicação pronta"
-          />
-        </header>
+    <main className={`app-shell ${image ? 'with-photo' : ''}`}>
+      <header className="app-header">
+        <h1>Algoritmo Físico</h1>
+        <p>Fotografe o algoritmo montado com os blocos e veja o que ele faz.</p>
+      </header>
 
+      <div className="photo-column">
         <input
-          ref={inputRef}
+          ref={galleryRef}
           type="file"
-          accept="image/jpeg,image/png,image/bmp,image/webp"
+          accept={ACCEPTED_TYPES}
           hidden
           onChange={chooseImage}
         />
-        <ActionButton onClick={() => inputRef.current?.click()}>
-          <MdAdd aria-hidden="true" focusable="false" /> Selecionar foto
-        </ActionButton>
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={chooseImage}
+        />
+        <div className="actions">
+          <ActionButton
+            className="camera-button"
+            disabled={loading}
+            onClick={() => cameraRef.current.click()}
+          >
+            <MdPhotoCamera aria-hidden="true" focusable="false" /> Tirar foto
+          </ActionButton>
+          <ActionButton
+            className="gallery-button"
+            disabled={loading}
+            onClick={() => galleryRef.current.click()}
+          >
+            <MdImage aria-hidden="true" focusable="false" />{' '}
+            {image ? 'Escolher outra foto' : 'Escolher foto'}
+          </ActionButton>
+        </div>
 
         {image && (
           <button
@@ -132,99 +99,64 @@ export default function App() {
             className="preview-button"
             onClick={() => setZoom(true)}
           >
-            <img src={image} alt="Pré-visualização do algoritmo" />
-            <span>Clique para ampliar</span>
+            <img src={image} alt="Foto do algoritmo" />
+            <span>Ampliar</span>
           </button>
         )}
+      </div>
 
+      <div className="result-column" aria-live="polite" aria-busy={loading}>
         {loading && (
-          <div className="loading">
+          <p className="loading">
             <span className="spinner" /> Lendo os blocos...
-          </div>
+          </p>
         )}
 
-        {result?.output || result?.error ? (
-          <CodePanel
-            title={result.error ? 'Erro' : 'Saída'}
-            value={
-              result.error
-                ? `${result.output ? `${result.output}\n\n` : ''}${result.error}`
-                : result.output
-            }
-            error={Boolean(result.error)}
-            onCopy={() => copyText(result.error || result.output)}
-          />
-        ) : null}
-
-        {(result?.pseudocode || result?.python) && (
-          <section className="panel code-panel">
-            <div className="code-toolbar">
-              <div
-                className="toggle"
-                role="tablist"
-                aria-label="Linguagem do código"
-              >
-                <button
-                  type="button"
-                  className={view === 'pseudo' ? 'active' : ''}
-                  onClick={() => setView('pseudo')}
-                >
-                  Pseudocódigo
-                </button>
-                <button
-                  type="button"
-                  className={view === 'python' ? 'active' : ''}
-                  onClick={() => setView('python')}
-                >
-                  Python
-                </button>
-              </div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => copyText(code)}
-                disabled={!code}
-                title="Copiar código"
-                aria-label="Copiar código"
-              >
-                <MdContentCopy aria-hidden="true" focusable="false" />
-              </button>
-            </div>
-            <pre className="code-content">{code}</pre>
+        {result?.error && (
+          <section className="panel error">
+            <h2>Atenção</h2>
+            <p>{result.error}</p>
           </section>
         )}
 
-        {message && <p className="toast">{message}</p>}
+        {result?.output && (
+          <CodePanel
+            variant="output"
+            header={<h2>Saída</h2>}
+            value={result.output}
+            onCopy={copyText}
+          />
+        )}
+
+        {result?.pseudocode && (
+          <CodePanel
+            variant="code"
+            header={
+              <fieldset className="toggle" aria-label="Linguagem do código">
+                {LANGUAGES.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={language === key}
+                    onClick={() => setLanguage(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </fieldset>
+            }
+            value={result[language]}
+            placeholder="O Python aparece aqui quando o algoritmo estiver completo."
+            onCopy={copyText}
+          />
+        )}
       </div>
 
-      {zoom && (
-        <div
-          ref={modalRef}
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          tabIndex={-1}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setZoom(false)
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              setZoom(false)
-            }
-          }}
-        >
-          <img src={image} alt="Algoritmo ampliado" />
-          <button
-            type="button"
-            className="close-button"
-            onClick={() => setZoom(false)}
-          >
-            Fechar
-          </button>
-        </div>
-      )}
+      <p className="toast" role="status">
+        {message}
+      </p>
+
+      {zoom && <ZoomDialog src={image} onClose={() => setZoom(false)} />}
     </main>
   )
 }

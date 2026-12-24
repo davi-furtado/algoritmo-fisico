@@ -1,40 +1,26 @@
 import { MdContentCopy } from 'react-icons/md'
 
-export function CodePanel({
-  title = 'Resultado',
-  value = '',
-  error = false,
-  onCopy,
-  className = '',
-  ...props
-}) {
-  const panelClassName = ['panel', error ? 'error' : '', className]
-    .filter(Boolean)
-    .join(' ')
-
-  const handleCopy = () => {
-    if (!value) return
-    onCopy?.()
-  }
-
+export function CodePanel({ header, value, placeholder, onCopy, variant }) {
   return (
-    <section className={panelClassName} {...props}>
+    <section className={`panel ${variant}`}>
       <header className="panel-header">
-        <h2>{title}</h2>
+        {header}
         <button
           type="button"
           className="icon-button"
-          onClick={handleCopy}
+          onClick={() => onCopy(value)}
           disabled={!value}
-          title={`Copiar ${title.toLowerCase()}`}
-          aria-label={`Copiar ${title.toLowerCase()}`}
+          title="Copiar"
+          aria-label="Copiar"
         >
           <MdContentCopy aria-hidden="true" focusable="false" />
         </button>
       </header>
-      <pre className="code-content" aria-live={error ? 'assertive' : 'polite'}>
-        {value || 'Nenhum resultado para exibir.'}
-      </pre>
+      {value ? (
+        <pre className="code-content">{value}</pre>
+      ) : (
+        <p className="placeholder">{placeholder}</p>
+      )}
     </section>
   )
 }

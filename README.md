@@ -46,6 +46,7 @@ algoritmo-fisico/
 ├── pyproject.toml
 ├── uv.lock
 ├── main.py                        # API FastAPI e endpoint POST /
+├── schemas.py                     # Formatos de resposta da API
 ├── blocks/
 │   ├── blocks.json                # Mapeamento dos IDs ArUco
 │   ├── blocks.pdf                 # Blocos físicos para impressão
@@ -66,27 +67,30 @@ algoritmo-fisico/
 │   ├── vite.config.js
 │   ├── public/
 │   │   ├── favicon.svg
-│   │   ├── icons.svg
 │   │   └── JetBrainsMonoNL-Bold.ttf
 │   └── src/
 │       ├── App.jsx                # Interface web e integração com a API
+│       ├── api.js                 # Envio da foto para a API
+│       ├── clipboard.js           # Cópia de texto
 │       ├── index.css              # Layout e tema visual
-│       ├── main.jsx               # Ponto de entrada React
-|       └── components/            # Componentes React
+│       ├── index.jsx              # Ponto de entrada React
+│       └── components/            # Componentes React
 │           ├── ActionButton.jsx
-│           └── CodePanel.jsx
+│           ├── CodePanel.jsx
+│           └── ZoomDialog.jsx
 ├── pics/                          # Imagens de teste e exemplos
 └── tests/
     ├── api.py                     # Testes da API
     ├── api_multiple.py            # Testes da API com várias imagens
     ├── core.py                    # Testes do núcleo
     ├── core_multiple.py           # Testes do núcleo com várias imagens
+    ├── test_core.py               # Testes automáticos do núcleo
     └── results.json               # Resultados esperados ou registrados
 ```
 
 ## Requisitos
 
-- Python 3.13 ou superior, conforme `.python-version` e `pyproject.toml`.
+- Python 3.13 ou superior (o `uv` instala o 3.14, conforme `.python-version`).
 - [uv](https://docs.astral.sh/uv/) para instalar e executar o ambiente Python.
 - Node.js e npm para o frontend.
 
@@ -112,13 +116,13 @@ npm install
 Em um terminal, na raiz:
 
 ```powershell
-uv run fastapi run api.py
+uv run fastapi run main.py
 ```
 
 Também é possível iniciar diretamente:
 
 ```powershell
-uv run api.py
+uv run main.py
 ```
 
 O endpoint de processamento é:
@@ -165,7 +169,19 @@ npx vite
 
 O Vite informa a URL local, normalmente `http://localhost:5173`.
 
-O site usa `http://localhost:8000/` por padrão. Para alterar a URL da API, crie `frontend/.env` com a seguinte linha:
+### Usando pelo celular
+
+Com o celular na mesma rede Wi-Fi do computador, abra no navegador dele o
+endereço que o Vite mostra em `Network` (por exemplo,
+`http://192.168.0.10:5173`). O botão **Tirar foto** abre a câmera direto. Se a
+página não abrir, verifique se o firewall do computador libera o Node.js em
+redes privadas; algumas redes de escola também impedem que os aparelhos se
+enxerguem.
+
+### API em outro computador
+
+O site repassa as fotos para a API que roda no mesmo computador, na porta 8000.
+Para usar uma API em outro endereço, crie `frontend/.env` com a seguinte linha:
 
 ```env
 VITE_API_URL=http://192.168.0.10:8000/
@@ -183,22 +199,31 @@ npm run check     # Biome
 ```
 
 A fonte `JetBrains Mono` usada nas caixas de código está em
-`frontend/src/assets/JetBrainsMonoNL-Bold.ttf`.
+`frontend/public/JetBrainsMonoNL-Bold.ttf`.
 
 ## Funcionamento interno
 
-1. `api.py` valida a extensão ou o MIME type e salva o upload temporariamente.
+1. `main.py` valida a extensão ou o MIME type da foto enviada.
 2. `core.reader` detecta os ArUco, corrige a orientação e ordena os blocos.
 3. `core.converter` limpa o texto e gera o pseudocódigo indentado e o Python.
 4. `core.interpreter` monta a árvore de comandos e interpreta o algoritmo sem
    executar texto arbitrário via `exec`.
 5. `core.pipeline` padroniza a resposta com `pseudocode`, `python`, `output` e
    `error`.
-6. A API remove o arquivo temporário após o processamento.
 
 O interpretador suporta variáveis, expressões aritméticas, comparadores,
 condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
 (`enquanto`), de acordo com os blocos definidos em `core/blocks.json`.
+
+## Testes
+
+```powershell
+uv run python -m unittest tests/test_core.py
+```
+
+Os testes conferem as regras do interpretador e comparam a leitura das fotos de
+`pics/` com `tests/results.json`. Quando uma mudança no resultado for
+intencional, atualize esse arquivo com `uv run tests/core_multiple.py`.
 
 ## Blocos físicos
 
