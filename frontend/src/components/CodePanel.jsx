@@ -7,6 +7,7 @@ export function CodePanel({
   placeholder,
   onCopy,
   variant,
+  language,
   errorLine
 }) {
   return (
@@ -26,7 +27,15 @@ export function CodePanel({
       </header>
       {value ? (
         <pre className="code-content">
-          <CodeLines value={value} errorLine={errorLine} />
+          {language ? (
+            <CodeLines
+              value={value}
+              language={language}
+              errorLine={errorLine}
+            />
+          ) : (
+            value
+          )}
         </pre>
       ) : (
         <p className="placeholder">{placeholder}</p>

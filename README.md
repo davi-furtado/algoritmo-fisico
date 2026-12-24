@@ -80,6 +80,7 @@ algoritmo-fisico/
 │       ├── App.jsx                # Interface web e integração com a API
 │       ├── api.js                 # Envio da foto para a API
 │       ├── clipboard.js           # Cópia de texto
+│       ├── highlight.js           # Cores do código, iguais às das peças
 │       ├── index.css              # Layout e tema visual
 │       ├── index.jsx              # Ponto de entrada React
 │       └── components/            # Componentes React
@@ -214,7 +215,8 @@ condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
 
 Cada bloco de fechamento tem uma função só: `fim se` fecha o `se`, `fim repita`
 fecha o `repita`, `fim enquanto` fecha o `enquanto` e `fim` encerra o algoritmo.
-Trocar, esquecer ou deixar sobrar um deles gera uma explicação de erro.
+Trocar, esquecer ou deixar sobrar um deles gera uma explicação de erro, assim
+como esquecer o `inicio`.
 
 As explicações ficam todas em `core/errors.py`, separadas do resto do código, e
 podem ser reescritas para a idade da turma. Os testes executam os exemplos delas

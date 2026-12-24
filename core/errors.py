@@ -44,6 +44,14 @@ EXEMPLO_SENAO = "valor vale 4\nse valor > 5\nmostre 1\nsenao\nmostre 0\nfim se"
 
 ERROS = {
     # ----- Montagem -------------------------------------------------------
+    "falta_inicio": Explicacao(
+        'Faltou o bloco "INÍCIO"',
+        "O computador precisa saber por onde começar. Ele procura o "
+        '"INÍCIO" e segue as peças a partir dali, uma por uma.',
+        'Coloque o bloco vermelho "INÍCIO" em cima da primeira peça. Se ele já '
+        "está lá, confira se apareceu inteiro na foto.",
+        "mostre 9",
+    ),
     "falta_fim": Explicacao(
         'Faltou o bloco "FIM"',
         "Todo algoritmo tem começo e final. O computador segue as peças uma por "

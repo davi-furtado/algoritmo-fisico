@@ -348,11 +348,44 @@ p {
   text-indent: -2ch;
 }
 
+/* Cores de blocks/pdf.py, clareadas para leitura no fundo escuro */
+.token-algoritmo {
+  color: #ff8f86;
+}
+
+.token-atribuir {
+  color: #4fe08a;
+}
+
+.token-mostrar {
+  color: #ffd43d;
+}
+
+.token-condicao {
+  color: #86b6ff;
+}
+
+.token-laco {
+  color: #45dcea;
+}
+
+.token-valor {
+  color: #ffab4d;
+}
+
+.token-variavel {
+  color: #ff94c9;
+}
+
+.token-operador {
+  color: #cda3ff;
+}
+
 /* A linha que a explicação do erro comenta */
 .code-line.wrong {
   border-radius: 8px;
   color: #fff;
-  background: rgb(255 70 80 / 38%);
+  background: rgb(255 70 80 / 24%);
   box-shadow: inset 4px 0 0 #ff6b72;
 }
 

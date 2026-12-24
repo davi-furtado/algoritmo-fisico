@@ -15,7 +15,7 @@ export function ErrorPanel({ title, help }) {
             <>
               <h3>Um exemplo que funciona</h3>
               <pre className="code-content">
-                <CodeLines value={help.example} />
+                <CodeLines value={help.example} language="pseudocode" />
               </pre>
             </>
           )}

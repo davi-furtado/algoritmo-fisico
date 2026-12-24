@@ -355,6 +355,19 @@
     }
   },
   {
+    "path": "pics/extra-sem-inicio.jpeg",
+    "pseudocode": "FAÇA VALOR VALER 9\nDIGA VALOR\nFIM",
+    "python": "",
+    "output": "",
+    "error": "Faltou o bloco \"INÍCIO\"",
+    "help": {
+      "why": "O computador precisa saber por onde começar. Ele procura o \"INÍCIO\" e segue as peças a partir dali, uma por uma.",
+      "fix": "Coloque o bloco vermelho \"INÍCIO\" em cima da primeira peça. Se ele já está lá, confira se apareceu inteiro na foto.",
+      "example": "INÍCIO\n  DIGA 9\nFIM",
+      "line": null
+    }
+  },
+  {
     "path": "pics/extra-sem-mostre.jpeg",
     "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 9\nFIM",
     "python": "valor = 9",

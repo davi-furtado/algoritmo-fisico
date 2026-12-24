@@ -31,14 +31,12 @@ def _python_valido(codigo):
 def _resultado(erro=None, clean="", python="", output=""):
     ajuda = None
     if erro:
-        # O pseudocódigo da tela ganha um "INÍCIO" quando ele não está na foto
-        deslocamento = 1 if clean.startswith("inicio") else 2
         exemplo = f"inicio\n{erro.exemplo}\nfim" if erro.exemplo else ""
         ajuda = {
             "why": erro.porque,
             "fix": erro.conserto,
             "example": converter.indent_pseudocode(exemplo),
-            "line": None if erro.linha is None else erro.linha + deslocamento,
+            "line": None if erro.linha is None else erro.linha + 1,
         }
     return {
         "pseudocode": converter.indent_pseudocode(clean),

@@ -189,18 +189,21 @@ class TestExplicacoes(unittest.TestCase):
                 self.assertIsNone(erro)
                 self.assertTrue(saida)
 
-    def test_linha_da_tela_mesmo_sem_o_inicio_na_foto(self):
-        for inicio in ("inicio\n", ""):
-            texto = f"{inicio}mostre valor\nfim"
+    def test_inicio_e_fim_sao_obrigatorios(self):
+        for texto, codigo, tela in (
+            ("mostre 9\nfim", "falta_inicio", "DIGA 9\nFIM"),
+            ("inicio\nmostre 9", "falta_fim", "INÍCIO\n  DIGA 9"),
+            ("mostre 9", "falta_inicio", "DIGA 9"),
+        ):
             with (
                 self.subTest(texto),
                 mock.patch.object(reader, "read_blocks", return_value=texto),
             ):
                 resultado = pipeline.process_image(None)
-                tela = resultado["pseudocode"].split("\n")
-                self.assertEqual(
-                    tela[resultado["help"]["line"] - 1].strip(), "DIGA VALOR"
-                )
+                self.assertEqual(resultado["error"], ERROS[codigo].titulo)
+                self.assertEqual((resultado["output"], resultado["python"]), ("", ""))
+                # A tela mostra só o que está na foto, sem completar a peça
+                self.assertEqual(resultado["pseudocode"], tela)
 
 
 class TestTextoDosBlocos(unittest.TestCase):

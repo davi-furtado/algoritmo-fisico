@@ -145,6 +145,7 @@ export default function App() {
               />
             }
             value={result[language]}
+            language={language}
             errorLine={
               language === 'pseudocode' ? result.help?.line : undefined
             }

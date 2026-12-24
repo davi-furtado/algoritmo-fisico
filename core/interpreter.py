@@ -294,8 +294,10 @@ def montar(linhas, posicao=0, abertos=()):
 
 
 def montar_algoritmo(pseudocode):
-    """Monta o algoritmo inteiro e confere se ele termina com o "fim"."""
+    """Monta o algoritmo inteiro e confere se ele vai do "inicio" ao "fim"."""
     linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
+    if "inicio" not in linhas:
+        raise ErroDeAlgoritmo("falta_inicio")
     comandos, posicao = montar(linhas)
     if posicao == len(linhas):
         raise ErroDeAlgoritmo("falta_fim")

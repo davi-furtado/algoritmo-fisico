@@ -42,6 +42,7 @@ EXTRAS = {
     "divisao-por-zero": (["mostre 8 / 0"], [], 0),
     "sem-mostre": (["valor vale 9"], [], 0),
     "sem-fim": (["valor vale 9", "mostre valor"], [], 0),
+    "sem-inicio": (["valor vale 9", "mostre valor"], [], 0),
 }
 
 
@@ -145,7 +146,9 @@ def cenas():
         nome = f"{numero:02}-{nome_de_arquivo(problema.titulo)}.jpeg"
         yield nome, (problema.linhas, numero)
     for semente, (nome, (linhas, soltas, giro)) in enumerate(EXTRAS.items(), 100):
-        inteiro = ["inicio", *linhas]
+        inteiro = [*linhas]
+        if nome != "sem-inicio":
+            inteiro.insert(0, "inicio")
         if nome != "sem-fim":
             inteiro.append("fim")
         yield f"extra-{nome}.jpeg", (inteiro, semente, soltas, giro)
