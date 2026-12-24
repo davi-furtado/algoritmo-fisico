@@ -5,10 +5,58 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Lexend;
+  src: url("/Lexend-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lexend;
+  src: url("/Lexend-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+/* As duas bordas da gota do toggle andam em tempos diferentes: ela estica */
+@property --from {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --to {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
-  color: #dcdcdc;
-  background: #000;
-  font-family: Inter, system-ui, sans-serif;
+  --glass: rgb(16 20 38 / 62%);
+  --glass-light: rgb(255 255 255 / 10%);
+  --frost: blur(22px) saturate(170%);
+  /* Luz na borda de cima e reflexo fraco na de baixo */
+  --edge:
+    inset 0 1px 0 rgb(255 255 255 / 34%), inset 0 0 0 1px rgb(255 255 255 / 9%),
+    inset 0 -10px 18px -14px rgb(255 255 255 / 22%);
+  /* Mola curta: passa um pouco do ponto e volta */
+  --spring: linear(
+    0,
+    0.05 5%,
+    0.42 18%,
+    0.8 30%,
+    1.02 41%,
+    1.07 50%,
+    1.05 60%,
+    1.01 75%,
+    1
+  );
+  --lift: 0 14px 36px -12px rgb(0 0 0 / 65%);
+
+  color: #e6e9f2;
+  background: #070a18;
+  font-family: Lexend, system-ui, sans-serif;
   font-size: 18px;
   color-scheme: dark;
 }
@@ -45,6 +93,27 @@ p {
   margin: 0;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+  filter: blur(26px);
+  pointer-events: none;
+}
+
 .app-shell {
   display: grid;
   align-content: start;
@@ -60,12 +129,15 @@ p {
 
 .app-header h1 {
   color: #fff;
-  font-size: clamp(30px, 5vw, 44px);
+  font:
+    700 clamp(30px, 5vw, 46px) / 1.15 "JetBrains Mono",
+    monospace;
+  letter-spacing: -0.03em;
 }
 
 .app-header p {
   margin-top: 6px;
-  color: #a9aeb8;
+  color: #c3c9d9;
 }
 
 .photo-column,
@@ -87,12 +159,17 @@ p {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  padding: 15px 20px;
+  padding: 16px 24px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   color: #fff;
-  background: #1760ff;
-  font-weight: 700;
+  background: linear-gradient(rgb(56 128 255 / 88%), rgb(20 88 235 / 88%));
+  backdrop-filter: var(--frost);
+  box-shadow: var(--edge), var(--lift);
+  font-weight: 600;
+  transition:
+    scale 0.35s var(--spring),
+    filter 0.2s;
 }
 
 .action-button svg {
@@ -100,7 +177,11 @@ p {
 }
 
 .action-button:hover:enabled {
-  background: #3a78ff;
+  filter: brightness(1.12);
+}
+
+.action-button:active:enabled {
+  scale: 0.97;
 }
 
 /* Só aparelhos de toque têm câmera para abrir direto */
@@ -113,9 +194,8 @@ p {
     display: flex;
   }
 
-  .gallery-button,
-  .gallery-button:hover:enabled {
-    background: #303438;
+  .gallery-button {
+    background: var(--glass-light);
   }
 }
 
@@ -125,9 +205,20 @@ p {
   width: 100%;
   padding: 0;
   overflow: hidden;
-  border: 1px solid #303438;
-  border-radius: 12px;
-  background: #222528;
+  border: 0;
+  border-radius: 24px;
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--lift);
+}
+
+/* O brilho da borda precisa ficar por cima da foto */
+.preview-button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--edge);
+  content: "";
 }
 
 .preview-button img {
@@ -139,12 +230,14 @@ p {
 
 .preview-button span {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  padding: 6px 10px;
-  border-radius: 6px;
+  right: 14px;
+  bottom: 14px;
+  padding: 8px 16px;
+  border-radius: 999px;
   color: #fff;
-  background: #000b;
+  background: rgb(10 14 30 / 62%);
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: var(--edge);
   font-size: 15px;
 }
 
@@ -159,7 +252,7 @@ p {
 .spinner {
   width: 20px;
   height: 20px;
-  border: 3px solid #303438;
+  border: 3px solid rgb(255 255 255 / 20%);
   border-top-color: #5b8fff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -172,24 +265,25 @@ p {
 }
 
 .panel {
-  padding: 16px;
-  border: 1px solid #303438;
-  border-radius: 12px;
-  background: #222528;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--glass);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--edge), var(--lift);
 }
 
 .panel h2 {
-  color: #c8c8c8;
-  font-size: 18px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
 }
 
 .panel.error {
-  border-color: #ff5c61;
-  background: #2c1a1c;
+  background: rgb(98 14 26 / 72%);
 }
 
 .panel.error h2 {
-  color: #ff9a9d;
+  color: #ffb3b5;
 }
 
 .panel.error p {
@@ -214,15 +308,16 @@ p {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 8px;
-  color: #c8c8c8;
-  background: transparent;
-  font-size: 24px;
+  border-radius: 50%;
+  color: #e6e9f2;
+  background: var(--glass-light);
+  box-shadow: var(--edge);
+  font-size: 22px;
 }
 
 .icon-button:hover:enabled {
   color: #fff;
-  background: #303438;
+  background: rgb(255 255 255 / 20%);
 }
 
 /* Tamanhos pensados para leitura no projetor, do fundo da sala */
@@ -237,53 +332,149 @@ p {
   overflow-wrap: anywhere;
 }
 
+/* Linha comprida continua alinhada com o próprio recuo */
+.code-line {
+  display: block;
+  min-height: 1lh;
+  padding-left: calc(var(--indent) * 1ch + 2ch);
+  text-indent: -2ch;
+}
+
 .output .code-content {
   max-height: 45vh;
-  color: #00ff00;
+  color: #4dff7c;
   font-size: clamp(22px, 2.4vw, 36px);
   line-height: 1.4;
 }
 
 .placeholder {
   margin-top: 12px;
-  color: #a9aeb8;
+  color: #c3c9d9;
 }
 
 .toggle {
-  display: flex;
-  gap: 4px;
+  --pad: 5px;
+  /* Presa entre as bordas, a gota se espreme no fim do trilho em vez de vazar */
+  --start: max(0, min(var(--from), var(--to)));
+  --end: min(var(--count) - 1, max(var(--from), var(--to)));
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
   min-width: 0;
   margin: 0;
-  padding: 4px;
-  border: 1px solid #303438;
-  border-radius: 12px;
-  background: #1a1a1a;
-}
-
-.toggle button {
-  padding: 8px 14px;
+  padding: var(--pad);
   border: 0;
-  border-radius: 8px;
-  color: #c8c8c8;
-  background: transparent;
+  border-radius: 999px;
+  background: rgb(4 6 18 / 55%);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 55%),
+    inset 0 -1px 0 rgb(255 255 255 / 18%);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
+  isolation: isolate;
+  transition:
+    --from 0.42s var(--spring),
+    --to 0.68s var(--spring);
 }
 
-.toggle button[aria-pressed="true"] {
+.toggle label,
+.toggle-lens > span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+.toggle label {
+  color: #b9c0d3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toggle label:hover {
   color: #fff;
-  background: #1760ff;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toggle-drop,
+.toggle-lens {
+  position: absolute;
+  inset: var(--pad);
+  pointer-events: none;
+}
+
+.toggle-drop {
+  right: auto;
+  left: calc(
+    var(--pad) +
+    (100% - 2 * var(--pad)) /
+    var(--count) *
+    var(--start)
+  );
+  width: calc(
+    (100% - 2 * var(--pad)) /
+    var(--count) *
+    (var(--end) - var(--start) + 1)
+  );
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 120%,
+      rgb(150 205 255 / 55%),
+      transparent 70%
+    ),
+    linear-gradient(rgb(80 148 255 / 82%), rgb(22 88 235 / 82%));
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 255 255 / 75%),
+    inset 0 0 0 1px rgb(255 255 255 / 22%),
+    inset 0 -6px 10px -6px rgb(255 255 255 / 60%),
+    0 6px 18px -4px rgb(20 90 255 / 75%);
+  transition: scale 0.4s var(--spring);
+}
+
+/* Recortada no formato da gota, por cima dos textos normais */
+.toggle-lens {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  color: #fff;
+  clip-path: inset(
+    0 calc(100% / var(--count) * (var(--count) - 1 - var(--end))) 0
+      calc(100% / var(--count) * var(--start)) round 999px
+  );
+}
+
+.toggle-lens > span {
+  scale: 1.06;
+}
+
+/* A gota incha sob o dedo, como se fosse puxada para fora do vidro */
+.toggle:active .toggle-drop {
+  scale: 1.05 1.14;
+}
+
+.toggle:has(:focus-visible) {
+  outline: 3px solid #8fb1ff;
+  outline-offset: 3px;
 }
 
 .toast {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: #000;
-  background: #00ff00;
-  font-weight: 700;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  padding: 12px 22px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(12 110 48 / 85%);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--edge), var(--lift);
+  font-weight: 600;
+  translate: -50%;
 }
 
 .toast:empty {
@@ -297,7 +488,8 @@ p {
   max-height: none;
   padding: 20px;
   border: 0;
-  background: #000e;
+  background: rgb(4 6 18 / 82%);
+  backdrop-filter: blur(18px);
 }
 
 .zoom-dialog[open] {
@@ -319,8 +511,9 @@ p {
   border: 0;
   border-radius: 999px;
   color: #fff;
-  background: #303438;
-  font-weight: 700;
+  background: var(--glass-light);
+  box-shadow: var(--edge);
+  font-weight: 600;
 }
 
 /* No computador, foto e resultado ficam lado a lado, sem rolar a página */
@@ -341,14 +534,45 @@ p {
 }
 
 @media (max-width: 560px) {
-  .toggle button {
-    padding: 8px 10px;
+  .panel {
+    padding: 16px;
+  }
+
+  .toggle {
     font-size: 15px;
+  }
+
+  .toggle label,
+  .toggle-lens > span {
+    padding: 0 15px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation-duration: 3s;
+  }
+
+  .toggle,
+  .toggle-drop,
+  .action-button {
+    transition: none;
+  }
+}
+
+/* Quem pede menos transparência ou mais contraste recebe painéis sólidos */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass: #12172b;
+    --glass-light: #2a3150;
+    --frost: none;
+  }
+
+  .backdrop {
+    display: none;
+  }
+
+  .panel.error {
+    background: #4a0d18;
   }
 }

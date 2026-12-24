@@ -20,6 +20,8 @@ por um contador de passos, sem precisar de processo separado. E os erros saem
 em português, apontando o que faltou.
 """
 
+from .labels import rotulo
+
 LIMITE_PASSOS = 200_000
 LIMITE_LINHAS_SAIDA = 200
 # Sem este limite, "valor vale valor * valor" dentro de um laço cria números
@@ -49,7 +51,9 @@ def _valor_do_token(token, variaveis):
         return int(token)
     if token in variaveis:
         return variaveis[token]
-    raise ErroDeAlgoritmo(f'O bloco "{token}" foi usado antes de receber um valor.')
+    raise ErroDeAlgoritmo(
+        f'O bloco "{rotulo(token)}" foi usado antes de receber um valor.'
+    )
 
 
 def _aplicar(operador, a, b):
@@ -89,7 +93,7 @@ def _calcular(operador, a, b):
         raise ErroDeAlgoritmo("Não é possível dividir por zero.")
     except TypeError:
         raise ErroDeAlgoritmo(
-            f'Não dá para usar "{operador}" entre esses dois valores.'
+            f'Não dá para usar "{rotulo(operador)}" entre esses dois valores.'
         )
     raise ErroDeAlgoritmo(f'Operador desconhecido: "{operador}".')
 
@@ -124,7 +128,9 @@ def avaliar(tokens, variaveis):
         raise ErroDeAlgoritmo("Faltou a expressão depois do comando.")
     valor = _avaliar_nivel(restante, variaveis, COMPARADORES, _soma)
     if restante:
-        raise ErroDeAlgoritmo(f'Sobrou o bloco "{restante[0]}" no final da linha.')
+        raise ErroDeAlgoritmo(
+            f'Sobrou o bloco "{rotulo(restante[0])}" no final da linha.'
+        )
     return valor
 
 
@@ -154,9 +160,6 @@ CONTROLE = {
     "enquanto",
     "fim enquanto",
 }
-
-# Como o bloco aparece impresso, quando não é só passar para maiúsculas
-NOMES = {"senao": "SENÃO", "senao se": "SENÃO SE"}
 
 FECHADORES = {"fim", "fim se", "fim repita", "fim enquanto"}
 
@@ -194,7 +197,7 @@ def _fechar(linhas, posicao, abertura):
         )
     raise ErroDeAlgoritmo(
         f'O "{abertura}" foi fechado com o bloco errado. '
-        f'Troque "{NOMES.get(atual, atual.upper())}" por "{esperado}".'
+        f'Troque "{rotulo(atual)}" por "{esperado}".'
     )
 
 
@@ -297,9 +300,9 @@ class _Interrompido(Exception):
 
 def _formatar(valor):
     if valor is True:
-        return "verdadeiro"
+        return "VERDADEIRO"
     if valor is False:
-        return "falso"
+        return "FALSO"
     if isinstance(valor, float) and valor.is_integer():
         return str(int(valor))
     return str(valor)
@@ -335,7 +338,7 @@ def _executar(comandos, estado):
             if isinstance(vezes, float) and vezes.is_integer():
                 vezes = int(vezes)  # 8 / 2 dá 4.0, que é um número de vezes válido
             if not isinstance(vezes, int):
-                raise ErroDeAlgoritmo('O "repita" precisa de um número de vezes.')
+                raise ErroDeAlgoritmo('O "REPITA" precisa de um número de vezes.')
             for _ in range(max(vezes, 0)):
                 estado.passo()
                 _executar(corpo, estado)

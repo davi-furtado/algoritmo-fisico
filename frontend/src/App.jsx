@@ -3,7 +3,9 @@ import { MdImage, MdPhotoCamera } from 'react-icons/md'
 import { convertImage } from './api'
 import { copyToClipboard } from './clipboard'
 import { ActionButton } from './components/ActionButton'
+import { Backdrop } from './components/Backdrop'
 import { CodePanel } from './components/CodePanel'
+import { GlassToggle } from './components/GlassToggle'
 import { ZoomDialog } from './components/ZoomDialog'
 
 const ACCEPTED_TYPES = 'image/jpeg,image/png,image/bmp,image/webp'
@@ -54,6 +56,8 @@ export default function App() {
 
   return (
     <main className={`app-shell ${image ? 'with-photo' : ''}`}>
+      <Backdrop />
+
       <header className="app-header">
         <h1>Algoritmo Físico</h1>
         <p>Fotografe o algoritmo montado com os blocos e veja o que ele faz.</p>
@@ -132,18 +136,12 @@ export default function App() {
           <CodePanel
             variant="code"
             header={
-              <fieldset className="toggle" aria-label="Linguagem do código">
-                {LANGUAGES.map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={language === key}
-                    onClick={() => setLanguage(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </fieldset>
+              <GlassToggle
+                legend="Linguagem do código"
+                options={LANGUAGES}
+                value={language}
+                onChange={setLanguage}
+              />
             }
             value={result[language]}
             placeholder="O Python aparece aqui quando o algoritmo estiver completo."

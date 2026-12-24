@@ -17,7 +17,18 @@ export function CodePanel({ header, value, placeholder, onCopy, variant }) {
         </button>
       </header>
       {value ? (
-        <pre className="code-content">{value}</pre>
+        <pre className="code-content">
+          {value.split('\n').map((line, index) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: as linhas não mudam de lugar
+              key={index}
+              className="code-line"
+              style={{ '--indent': line.search(/\S|$/) }}
+            >
+              {line.trimStart()}
+            </span>
+          ))}
+        </pre>
       ) : (
         <p className="placeholder">{placeholder}</p>
       )}

@@ -3,20 +3,27 @@
 Uso: uv run blocks/pdf.py
 
 As medidas estão em milímetros, no tamanho real da peça impressa em A4. Para
-mudar textos, cores ou quantidades, edite CORES e criar_kit().
+mudar textos, cores ou quantidades, edite CORES, COMANDOS e ENCAIXAVEIS.
 """
 
 import json
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from generator import sanitize_filename
 from reportlab.lib.colors import Color, HexColor, white
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
+
+# Permite importar o pacote `core` ao rodar o arquivo diretamente
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from generator import sanitize_filename
+
+from core.labels import rotulo
 
 PASTA = Path(__file__).resolve().parent
 FONTE_TTF = PASTA.parent / "frontend" / "public" / "JetBrainsMonoNL-Bold.ttf"
@@ -85,7 +92,7 @@ class Peca:
 # --------------------------------------------------------------------------
 
 
-def _recorte(x, y, invertido=False):
+def recorte(x, y, invertido=False):
     """Vértices do encaixe, da esquerda para a direita (ou o contrário)."""
     chanfro = (ENCAIXE_TOPO - ENCAIXE_FUNDO) / 2
     pontos = [
@@ -108,10 +115,10 @@ def _contorno(largura, altura, sobe=False, desce=False, ultimo=False):
         ]
     else:
         pontos.append((0, 0, RAIO))
-    pontos += _recorte(ENCAIXE_X + BRACO * sobe, 0)
+    pontos += recorte(ENCAIXE_X + BRACO * sobe, 0)
     pontos += [(largura, 0, RAIO), (largura, altura, RAIO)]
     if not ultimo:
-        pontos += _recorte(ENCAIXE_X + BRACO * desce, altura, invertido=True)
+        pontos += recorte(ENCAIXE_X + BRACO * desce, altura, invertido=True)
     if desce:
         pontos += [
             (BRACO, altura, 0),
@@ -186,7 +193,7 @@ def inicio():
         (0, 0, 11),
         (largura, 0, 11),
         (largura, ALTURA, RAIO),
-        *_recorte(ENCAIXE_X, ALTURA, invertido=True),
+        *recorte(ENCAIXE_X, ALTURA, invertido=True),
         (0, ALTURA, RAIO),
     ]
     itens = [
@@ -203,9 +210,12 @@ def inicio():
     )
 
 
-def encaixavel(cor, bloco, texto, largura=LARGURA_VALOR):
+def encaixavel(bloco):
     """Valor, variável ou operador: vai dentro dos espaços dos comandos."""
-    oval = largura == LARGURA_OPERADOR
+    oval = bloco in OPERADORES
+    cor = "operador" if oval else "variavel" if bloco in VARIAVEIS else "valor"
+    texto = rotulo(bloco)
+    largura = LARGURA_OPERADOR if oval else LARGURA_VALOR
     raio = ALTURA_VALOR / 2 if oval else RAIO
     tamanho = 5.8 if len(texto) > 2 else 7 if oval and len(texto) == 2 else 9
     x = 5 if oval else 1.5
@@ -236,120 +246,118 @@ def encaixavel(cor, bloco, texto, largura=LARGURA_VALOR):
     )
 
 
+def peca_de_comando(bloco, espacos=0):
+    """
+    Peça de um comando com 0, 1 (um valor) ou 3 espaços (valor, operador,
+    valor). No "vale", conta só os espaços depois de "VALER".
+    """
+    vazios = [("valor",), ("operador",), ("valor",)][:espacos]
+    nome = ("texto", rotulo(bloco))
+    match bloco:
+        case "inicio":
+            return inicio()
+        case "fim":
+            return fechador("algoritmo", bloco, rotulo(bloco))
+        case "fim se":
+            return fechador("condicao", bloco, rotulo(bloco))
+        case "fim repita" | "fim enquanto":
+            return fechador("laco", bloco, rotulo(bloco))
+        case "vale":
+            partes = [("texto", "FAÇA"), ("valor",), ("id", bloco), nome, *vazios]
+            return comando("atribuir", partes, letra=LETRA_FACA)
+        case "mostre":
+            return comando("mostrar", [("id", bloco), nome, *vazios])
+        case "se":
+            return comando("condicao", [("id", bloco), nome, *vazios], desce=True)
+        case "senao" | "senao se":
+            partes = [("id", bloco), nome, *vazios]
+            return comando("condicao", partes, sobe=True, desce=True)
+        case "repita":
+            partes = [("id", bloco), nome, *vazios, ("texto", "VEZES")]
+            return comando("laco", partes, desce=True)
+        case "enquanto":
+            return comando("laco", [("id", bloco), nome, *vazios], desce=True)
+    raise ValueError(f"Comando desconhecido: {bloco}")
+
+
 # --------------------------------------------------------------------------
 # Kit
 # --------------------------------------------------------------------------
 
+VARIAVEIS = ["quantidade", "valor", "valor1", "valor2", "amigos", "resto", "resultado"]
+OPERADORES = ["+", "-", "*", "/", "//", "%", "==", "!=", "<", ">", "<=", ">="]
+
+# (bloco, espaços): quantas peças vão no kit. Os testes conferem se elas bastam
+# para montar a solução de cada problema de problems.py.
+COMANDOS = {
+    ("inicio", 0): 1,
+    ("fim", 0): 1,
+    ("vale", 1): 2,
+    ("vale", 3): 2,
+    ("mostre", 1): 3,
+    ("mostre", 3): 2,
+    ("se", 1): 1,
+    ("se", 3): 1,
+    ("senao se", 1): 1,
+    ("senao se", 3): 1,
+    ("senao", 0): 1,
+    ("fim se", 0): 1,
+    ("repita", 1): 1,
+    ("fim repita", 0): 1,
+    ("enquanto", 1): 1,
+    ("enquanto", 3): 1,
+    ("fim enquanto", 0): 1,
+}
+ENCAIXAVEIS = {
+    **{str(n): 2 if n <= 8 or n in (12, 20) else 1 for n in range(21)},
+    "verdadeiro": 1,
+    "falso": 1,
+    "quantidade": 4,
+    "valor": 6,
+    "valor1": 3,
+    "valor2": 3,
+    "amigos": 2,
+    "resto": 2,
+    "resultado": 4,
+    **{sinal: 2 for sinal in OPERADORES},
+}
+
 
 def criar_kit():
     """Todas as peças de um kit, em grupos que são cortados juntos."""
-    conta = [("valor",), ("operador",), ("valor",)]
-    um_valor = [("valor",)]
-
-    def faca(resto):
-        inicio_faca = [("texto", "FAÇA"), ("valor",), ("id", "vale")]
-        partes = [*inicio_faca, ("texto", "VALER"), *resto]
-        return comando("atribuir", partes, letra=LETRA_FACA)
-
-    def diga(resto):
-        return comando("mostrar", [("id", "mostre"), ("texto", "DIGA"), *resto])
-
-    def se(resto):
-        partes = [("id", "se"), ("texto", "SE"), *resto]
-        return comando("condicao", partes, desce=True)
-
-    def senao_se(resto):
-        partes = [("id", "senao se"), ("texto", "SENÃO SE"), *resto]
-        return comando("condicao", partes, sobe=True, desce=True)
-
-    def enquanto(resto):
-        partes = [("id", "enquanto"), ("texto", "ENQUANTO"), *resto]
-        return comando("laco", partes, desce=True)
-
-    senao = comando(
-        "condicao", [("id", "senao"), ("texto", "SENÃO")], sobe=True, desce=True
-    )
-    repita = comando(
-        "laco",
-        [("id", "repita"), ("texto", "REPITA"), ("valor",), ("texto", "VEZES")],
-        desce=True,
-    )
-
-    comandos = [
-        inicio(),
-        fechador("algoritmo", "fim", "FIM"),
-        faca(conta),
-        faca(conta),
-        faca(um_valor),
-        faca(um_valor),
-        diga(conta),
-        diga(um_valor),
-        se(conta),
-        se(um_valor),
-        senao_se(conta),
-        senao_se(um_valor),
-        senao,
-        fechador("condicao", "fim se", "FIM SE"),
-        repita,
-        fechador("laco", "fim repita", "FIM REPITA"),
-        enquanto(conta),
-        enquanto(um_valor),
-        fechador("laco", "fim enquanto", "FIM ENQUANTO"),
+    return [
+        [peca_de_comando(*c) for c, copias in COMANDOS.items() for _ in range(copias)],
+        [encaixavel(b) for b, copias in ENCAIXAVEIS.items() for _ in range(copias)],
     ]
-
-    valores = [encaixavel("valor", str(n), str(n)) for n in range(21)]
-    valores += [
-        encaixavel("valor", nome, nome.upper()) for nome in ("verdadeiro", "falso")
-    ]
-    quantidades = {
-        "quantidade": 2,
-        "valor": 4,
-        "valor1": 2,
-        "valor2": 2,
-        "amigos": 2,
-        "resto": 2,
-        "resultado": 2,
-    }
-    variaveis = [
-        encaixavel("variavel", nome, nome.upper())
-        for nome, copias in quantidades.items()
-        for _ in range(copias)
-    ]
-
-    rotulos = {"*": "×", "==": "="}
-    operadores = [
-        encaixavel("operador", sinal, rotulos.get(sinal, sinal), LARGURA_OPERADOR)
-        for sinal in ["+", "-", "*", "/", "//", "%", "==", "!=", "<", ">", "<=", ">="]
-        for _ in range(2)
-    ]
-    return [comandos, valores + variaveis + operadores]
 
 
 def distribuir(pecas):
     """Arruma as peças em páginas: lista de listas de (peça, x, y do corpo)."""
     paginas = []
+    fundos = []  # até onde cada página já está ocupada
     prateleiras = []  # [página, topo, altura, próximo x]
+    limite_x = LARGURA_PAGINA - MARGEM
     limite_y = ALTURA_PAGINA - MARGEM - RODAPE
+
+    def lugar_para(largura, altura):
+        for prateleira in prateleiras:
+            if prateleira[3] + largura <= limite_x and altura <= prateleira[2]:
+                return prateleira
+        for pagina, fundo in enumerate(fundos):
+            if fundo + altura <= limite_y:
+                break
+        else:
+            pagina = len(paginas)
+            paginas.append([])
+            fundos.append(MARGEM)
+        prateleiras.append([pagina, fundos[pagina], altura, MARGEM])
+        fundos[pagina] += altura + ESPACO
+        return prateleiras[-1]
 
     # Peças mais altas e largas primeiro aproveitam melhor o papel
     ordem = sorted(pecas, key=lambda p: (-(p.acima + p.altura + p.abaixo), -p.largura))
     for peca in ordem:
-        total = peca.acima + peca.altura + peca.abaixo
-        for prateleira in prateleiras:
-            if (
-                prateleira[3] + peca.largura <= LARGURA_PAGINA - MARGEM
-                and total <= prateleira[2]
-            ):
-                break
-        else:
-            topo = MARGEM
-            if prateleiras:
-                topo = prateleiras[-1][1] + prateleiras[-1][2] + ESPACO
-            if not paginas or topo + total > limite_y:
-                paginas.append([])
-                topo = MARGEM
-            prateleira = [len(paginas) - 1, topo, total, MARGEM]
-            prateleiras.append(prateleira)
+        prateleira = lugar_para(peca.largura, peca.acima + peca.altura + peca.abaixo)
         pagina, topo, _, x = prateleira
         paginas[pagina].append((peca, x, topo + peca.acima))
         prateleira[3] += peca.largura + ESPACO
@@ -368,7 +376,7 @@ def _luminancia(cor):
     return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
 
 
-def _cor_do_texto(fundo):
+def cor_do_texto(fundo):
     """Branco se o contraste for de ao menos 3:1 (letras grandes); senão, preto."""
     return white if 1.05 / (_luminancia(fundo) + 0.05) >= 3 else PRETO
 
@@ -377,7 +385,7 @@ def _misturar(cor, outra, parte):
     return Color(*(a + (b - a) * parte for a, b in zip(cor.rgb(), outra.rgb())))
 
 
-def _tracar(canvas, contorno, x0, y0):
+def tracar(canvas, contorno, x0, y0):
     """Desenha um polígono, arredondando cada vértice com o seu raio."""
     caminho = canvas.beginPath()
     total = len(contorno)
@@ -408,24 +416,36 @@ def _tracar(canvas, contorno, x0, y0):
     canvas.drawPath(caminho, stroke=1, fill=1)
 
 
-def desenhar(canvas, peca, x0, y0, ids):
+IDS = {
+    texto: numero
+    for numero, texto in json.loads(
+        (PASTA / "blocks.json").read_text(encoding="utf-8")
+    ).items()
+}
+
+
+def registrar_fonte():
+    pdfmetrics.registerFont(TTFont(FONTE, str(FONTE_TTF)))
+
+
+def desenhar(canvas, peca, x0, y0):
     """Desenha a peça com o canto do corpo em (x0, y0), y para cima."""
     contorno = _misturar(peca.cor, PRETO, 0.45)
     canvas.setLineWidth(0.35)
     canvas.setStrokeColor(contorno)
     canvas.setFillColor(peca.cor)
-    _tracar(canvas, peca.contorno, x0, y0)
+    tracar(canvas, peca.contorno, x0, y0)
 
     for tipo, x, centro, tamanho, *dados in peca.itens:
         x, y = x0 + x, y0 - centro
         if tipo == "marcador":
             bloco = dados[0]
-            arquivo = f"{ids[bloco]}_{sanitize_filename(bloco)}.png"
+            arquivo = f"{IDS[bloco]}_{sanitize_filename(bloco)}.png"
             canvas.drawImage(
                 str(PASTA / "arucos" / arquivo), x, y - tamanho / 2, tamanho, tamanho
             )
         elif tipo == "texto":
-            canvas.setFillColor(_cor_do_texto(peca.cor))
+            canvas.setFillColor(cor_do_texto(peca.cor))
             canvas.setFont(FONTE, tamanho)
             # 0.365: metade da altura das maiúsculas da JetBrains Mono
             canvas.drawString(x, y - tamanho * 0.365, dados[0])
@@ -438,9 +458,7 @@ def desenhar(canvas, peca, x0, y0, ids):
 
 
 def gerar(destino=PASTA / "blocks.pdf"):
-    pdfmetrics.registerFont(TTFont(FONTE, str(FONTE_TTF)))
-    blocos = json.loads((PASTA / "blocks.json").read_text(encoding="utf-8"))
-    ids = {texto: numero for numero, texto in blocos.items()}
+    registrar_fonte()
 
     paginas = [pagina for grupo in criar_kit() for pagina in distribuir(grupo)]
     # invariant: o mesmo kit gera sempre o mesmo arquivo
@@ -449,7 +467,7 @@ def gerar(destino=PASTA / "blocks.pdf"):
     for numero, pagina in enumerate(paginas, 1):
         canvas.scale(mm, mm)
         for peca, x, y in pagina:
-            desenhar(canvas, peca, x, ALTURA_PAGINA - y, ids)
+            desenhar(canvas, peca, x, ALTURA_PAGINA - y)
         canvas.setFillColor(HexColor("#666666"))
         canvas.setFont(FONTE, 2.8)
         canvas.drawString(

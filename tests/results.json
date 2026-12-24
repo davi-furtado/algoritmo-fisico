@@ -1,175 +1,462 @@
 [
   {
-    "path": "pics/Img-1.jpeg",
-    "pseudocode": "inicio\n  resultado vale 9\n  mostre resultado\nfim",
-    "python": "resultado = 9\nprint(resultado)",
-    "output": "9",
-    "error": null
-  },
-  {
-    "path": "pics/Img-10.jpeg",
-    "pseudocode": "inicio\n  repita 3\n    mostre 9\nfim",
-    "python": "",
-    "output": "",
-    "error": "O \"REPITA\" n\u00e3o foi fechado. Faltou o bloco \"FIM REPITA\"."
-  },
-  {
-    "path": "pics/Img-11.jpeg",
-    "pseudocode": "inicio\n  valor1 vale 8\n  amigos vale 4\n  mostre valor1 / amigos\nfim",
-    "python": "valor1 = 8\namigos = 4\nprint(valor1 / amigos)",
-    "output": "2",
-    "error": null
-  },
-  {
-    "path": "pics/Img-12.jpeg",
-    "pseudocode": "inicio\n  resultado vale 8 / 4\n  mostre resultado\nfim",
-    "python": "resultado = 8 / 4\nprint(resultado)",
-    "output": "2",
-    "error": null
-  },
-  {
-    "path": "pics/Img-13.jpeg",
-    "pseudocode": "inicio\n  repita 3\n    mostre 9\nfim",
-    "python": "",
-    "output": "",
-    "error": "O \"REPITA\" n\u00e3o foi fechado. Faltou o bloco \"FIM REPITA\"."
-  },
-  {
-    "path": "pics/Img-14.jpeg",
-    "pseudocode": "inicio\nfim",
-    "python": "",
-    "output": "",
-    "error": "O algoritmo rodou, mas n\u00e3o mostrou nada. Faltou o bloco \"DIGA\" ou algum bloco ficou fora da foto?"
-  },
-  {
-    "path": "pics/Img-15.jpeg",
-    "pseudocode": "inicio\n  quantidade vale 9\n  mostre quantidade\nfim",
-    "python": "quantidade = 9\nprint(quantidade)",
-    "output": "9",
-    "error": null
-  },
-  {
-    "path": "pics/Img-16.jpeg",
-    "pseudocode": "inicio\n  valor1 vale 8\n  valor2 vale 3\n  quantidade vale valor1 + valor2\n  mostre quantidade\nfim",
-    "python": "valor1 = 8\nvalor2 = 3\nquantidade = valor1 + valor2\nprint(quantidade)",
-    "output": "11",
-    "error": null
-  },
-  {
-    "path": "pics/Img-17.jpeg",
-    "pseudocode": "inicio\n  resultado vale 9\n  mostre resultado\nfim",
-    "python": "resultado = 9\nprint(resultado)",
-    "output": "9",
-    "error": null
-  },
-  {
-    "path": "pics/Img-18.jpeg",
-    "pseudocode": "inicio\n  valor vale 4\n  mostre valor\nfim",
-    "python": "valor = 4\nprint(valor)",
-    "output": "4",
-    "error": null
-  },
-  {
-    "path": "pics/Img-19.jpeg",
-    "pseudocode": "inicio\nfim enquanto\nmostre valor2 se 15\ninicio\n  repita resultado 10 vale 1\n    mostre resultado\n  fim repita\nfim",
-    "python": "",
-    "output": "",
-    "error": "Sobrou o bloco \"FIM ENQUANTO\": n\u00e3o h\u00e1 nenhum \"ENQUANTO\" aberto para ele fechar."
-  },
-  {
-    "path": "pics/Img-2.jpeg",
-    "pseudocode": "inicio\n  valor vale 4\n  mostre valor\nfim",
-    "python": "valor = 4\nprint(valor)",
-    "output": "4",
-    "error": null
-  },
-  {
-    "path": "pics/Img-20.jpeg",
-    "pseudocode": "inicio\n  vale 3 + 8\n  mostre resultado\nfim",
-    "python": "",
-    "output": "",
-    "error": "Faltou a vari\u00e1vel no bloco \"FA\u00c7A ... VALER\"."
-  },
-  {
-    "path": "pics/Img-21.jpeg",
-    "pseudocode": "inicio\n  mostre quantidade\nfim",
-    "python": "print(quantidade)",
-    "output": "",
-    "error": "O bloco \"quantidade\" foi usado antes de receber um valor."
-  },
-  {
-    "path": "pics/Img-3.jpeg",
-    "pseudocode": "inicio\n  quantidade vale 3\n  mostre quantidade\nfim",
-    "python": "quantidade = 3\nprint(quantidade)",
-    "output": "3",
-    "error": null
-  },
-  {
-    "path": "pics/Img-4.jpeg",
-    "pseudocode": "inicio\n  quantidade vale 9\n  mostre quantidade\nfim",
-    "python": "quantidade = 9\nprint(quantidade)",
-    "output": "9",
-    "error": null
-  },
-  {
-    "path": "pics/Img-5.jpeg",
-    "pseudocode": "inicio\nfim",
-    "python": "",
-    "output": "",
-    "error": "O algoritmo rodou, mas n\u00e3o mostrou nada. Faltou o bloco \"DIGA\" ou algum bloco ficou fora da foto?"
-  },
-  {
-    "path": "pics/Img-6.jpeg",
-    "pseudocode": "inicio\n  resultado vale 10 - 3\n  mostre resultado\nfim",
-    "python": "resultado = 10 - 3\nprint(resultado)",
-    "output": "7",
-    "error": null
-  },
-  {
-    "path": "pics/Img-7.jpeg",
-    "pseudocode": "inicio\n  valor1 vale 8\n  valor2 vale 3\n  quantidade vale valor1 + valor2\n  mostre quantidade\nfim",
-    "python": "valor1 = 8\nvalor2 = 3\nquantidade = valor1 + valor2\nprint(quantidade)",
-    "output": "11",
-    "error": null
-  },
-  {
-    "path": "pics/Img-8.jpeg",
-    "pseudocode": "inicio\n  quantidade vale 7\n  mostre quantidade\nfim",
-    "python": "quantidade = 7\nprint(quantidade)",
-    "output": "7",
-    "error": null
-  },
-  {
-    "path": "pics/Img-9.jpeg",
-    "pseudocode": "inicio\n  valor1 vale 8\n  amigos vale 4\n  mostre valor1 / amigos\nfim",
-    "python": "valor1 = 8\namigos = 4\nprint(valor1 / amigos)",
-    "output": "2",
-    "error": null
-  },
-  {
-    "path": "pics/img-22.jpeg",
-    "pseudocode": "inicio\n  quantidade vale 5\n  mostre quantidade\nfim",
+    "path": "pics/01-os-lapis-de-davi.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 5\n  DIGA QUANTIDADE\nFIM",
     "python": "quantidade = 5\nprint(quantidade)",
     "output": "5",
     "error": null
   },
   {
-    "path": "pics/img-23.jpeg",
-    "pseudocode": "inicio\n  se 20 != 3\n    mostre 4\n  fim se\nfim",
+    "path": "pics/02-cesta-de-frutas.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 3\n  FAÇA VALOR2 VALER 8\n  FAÇA RESULTADO VALER VALOR1 + VALOR2\n  DIGA RESULTADO\nFIM",
+    "python": "valor1 = 3\nvalor2 = 8\nresultado = valor1 + valor2\nprint(resultado)",
+    "output": "11",
+    "error": null
+  },
+  {
+    "path": "pics/03-as-balas-de-arthur.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 10\n  FAÇA RESULTADO VALER QUANTIDADE - 3\n  DIGA RESULTADO\nFIM",
+    "python": "quantidade = 10\nresultado = quantidade - 3\nprint(resultado)",
+    "output": "7",
+    "error": null
+  },
+  {
+    "path": "pics/04-carrinhos-vermelhos.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA 12 - 4\nFIM",
+    "python": "print(12 - 4)",
+    "output": "8",
+    "error": null
+  },
+  {
+    "path": "pics/05-pacotes-de-figurinhas.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 5\n  FAÇA RESULTADO VALER QUANTIDADE × 2\n  DIGA RESULTADO\nFIM",
+    "python": "quantidade = 5\nresultado = quantidade * 2\nprint(resultado)",
+    "output": "10",
+    "error": null
+  },
+  {
+    "path": "pics/06-bombons-entre-amigos.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA AMIGOS VALER 3 + 1\n  FAÇA RESULTADO VALER 8 / AMIGOS\n  DIGA RESULTADO\nFIM",
+    "python": "amigos = 3 + 1\nresultado = 8 / amigos\nprint(resultado)",
+    "output": "2",
+    "error": null
+  },
+  {
+    "path": "pics/07-as-balas-que-sobram.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESTO VALER 7 % 3\n  DIGA RESTO\nFIM",
+    "python": "resto = 7 % 3\nprint(resto)",
+    "output": "1",
+    "error": null
+  },
+  {
+    "path": "pics/08-treino-de-corrida.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 18 / 3\n  DIGA RESULTADO\nFIM",
+    "python": "resultado = 18 / 3\nprint(resultado)",
+    "output": "6",
+    "error": null
+  },
+  {
+    "path": "pics/09-vans-do-passeio.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA 20 // 6\n  DIGA 20 % 6\nFIM",
+    "python": "print(20 // 6)\nprint(20 % 6)",
+    "output": "3\n2",
+    "error": null
+  },
+  {
+    "path": "pics/10-pontos-no-jogo.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 10 × 4\n  FAÇA VALOR2 VALER 5 × 2\n  DIGA VALOR1 - VALOR2\nFIM",
+    "python": "valor1 = 10 * 4\nvalor2 = 5 * 2\nprint(valor1 - valor2)",
+    "output": "30",
+    "error": null
+  },
+  {
+    "path": "pics/11-troco-da-cantina.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 3 × 4\n  FAÇA RESULTADO VALER 20 - VALOR\n  DIGA RESULTADO\nFIM",
+    "python": "valor = 3 * 4\nresultado = 20 - valor\nprint(resultado)",
+    "output": "8",
+    "error": null
+  },
+  {
+    "path": "pics/12-cerca-da-horta.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 6 + 4\n  FAÇA RESULTADO VALER VALOR × 2\n  DIGA RESULTADO\nFIM",
+    "python": "valor = 6 + 4\nresultado = valor * 2\nprint(resultado)",
+    "output": "20",
+    "error": null
+  },
+  {
+    "path": "pics/13-nota-de-matematica.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 7\n  SE VALOR >= 6\n    DIGA 1\n  SENÃO\n    DIGA 0\n  FIM SE\nFIM",
+    "python": "valor = 7\nif valor >= 6:\n    print(1)\nelse:\n    print(0)",
+    "output": "1",
+    "error": null
+  },
+  {
+    "path": "pics/14-o-maior-numero.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 9\n  FAÇA VALOR2 VALER 14\n  SE VALOR1 > VALOR2\n    DIGA VALOR1\n  SENÃO\n    DIGA VALOR2\n  FIM SE\nFIM",
+    "python": "valor1 = 9\nvalor2 = 14\nif valor1 > valor2:\n    print(valor1)\nelse:\n    print(valor2)",
+    "output": "14",
+    "error": null
+  },
+  {
+    "path": "pics/15-par-ou-impar.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 15\n  FAÇA RESTO VALER VALOR % 2\n  SE RESTO = 0\n    DIGA VERDADEIRO\n  SENÃO\n    DIGA FALSO\n  FIM SE\nFIM",
+    "python": "valor = 15\nresto = valor % 2\nif resto == 0:\n    print(True)\nelse:\n    print(False)",
+    "output": "FALSO",
+    "error": null
+  },
+  {
+    "path": "pics/16-montanha-russa.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 12\n  SE VALOR < 12\n    DIGA FALSO\n  SENÃO\n    DIGA VERDADEIRO\n  FIM SE\nFIM",
+    "python": "valor = 12\nif valor < 12:\n    print(False)\nelse:\n    print(True)",
+    "output": "VERDADEIRO",
+    "error": null
+  },
+  {
+    "path": "pics/17-que-roupa-vestir.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 16\n  SE VALOR < 10\n    DIGA 1\n  SENÃO SE VALOR < 20\n    DIGA 2\n  SENÃO\n    DIGA 3\n  FIM SE\nFIM",
+    "python": "valor = 16\nif valor < 10:\n    print(1)\nelif valor < 20:\n    print(2)\nelse:\n    print(3)",
+    "output": "2",
+    "error": null
+  },
+  {
+    "path": "pics/18-desconto-na-livraria.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 4\n  FAÇA RESULTADO VALER QUANTIDADE × 5\n  SE QUANTIDADE >= 3\n    FAÇA RESULTADO VALER RESULTADO - 2\n  FIM SE\n  DIGA RESULTADO\nFIM",
+    "python": "quantidade = 4\nresultado = quantidade * 5\nif quantidade >= 3:\n    resultado = resultado - 2\nprint(resultado)",
+    "output": "18",
+    "error": null
+  },
+  {
+    "path": "pics/19-jogo-da-memoria.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 8\n  FAÇA VALOR2 VALER 8\n  SE VALOR1 = VALOR2\n    DIGA 1\n  SENÃO\n    DIGA 0\n  FIM SE\nFIM",
+    "python": "valor1 = 8\nvalor2 = 8\nif valor1 == valor2:\n    print(1)\nelse:\n    print(0)",
+    "output": "1",
+    "error": null
+  },
+  {
+    "path": "pics/20-eco.jpeg",
+    "pseudocode": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 7\n  FIM REPITA\nFIM",
+    "python": "for _ in range(3):\n    print(7)",
+    "output": "7\n7\n7",
+    "error": null
+  },
+  {
+    "path": "pics/21-contando-ate-10.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 1\n  REPITA 10 VEZES\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR + 1\n  FIM REPITA\nFIM",
+    "python": "valor = 1\nfor _ in range(10):\n    print(valor)\n    valor = valor + 1",
+    "output": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10",
+    "error": null
+  },
+  {
+    "path": "pics/22-lancamento-do-foguete.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 5\n  REPITA 6 VEZES\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR - 1\n  FIM REPITA\nFIM",
+    "python": "valor = 5\nfor _ in range(6):\n    print(valor)\n    valor = valor - 1",
+    "output": "5\n4\n3\n2\n1\n0",
+    "error": null
+  },
+  {
+    "path": "pics/23-tabuada-do-3.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 0\n  REPITA 4 VEZES\n    DIGA RESULTADO\n    FAÇA RESULTADO VALER RESULTADO + 3\n  FIM REPITA\nFIM",
+    "python": "resultado = 0\nfor _ in range(4):\n    print(resultado)\n    resultado = resultado + 3",
+    "output": "0\n3\n6\n9",
+    "error": null
+  },
+  {
+    "path": "pics/24-cofrinho.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 5\n  REPITA 6 VEZES\n    FAÇA VALOR VALER VALOR + 2\n  FIM REPITA\n  DIGA VALOR\nFIM",
+    "python": "valor = 5\nfor _ in range(6):\n    valor = valor + 2\nprint(valor)",
+    "output": "17",
+    "error": null
+  },
+  {
+    "path": "pics/25-plantas-no-lago.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 1\n  REPITA 4 VEZES\n    FAÇA QUANTIDADE VALER QUANTIDADE × 2\n    DIGA QUANTIDADE\n  FIM REPITA\nFIM",
+    "python": "quantidade = 1\nfor _ in range(4):\n    quantidade = quantidade * 2\n    print(quantidade)",
+    "output": "2\n4\n8\n16",
+    "error": null
+  },
+  {
+    "path": "pics/26-pilha-de-caixas.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 0\n  FAÇA VALOR VALER 1\n  REPITA 5 VEZES\n    FAÇA RESULTADO VALER RESULTADO + VALOR\n    FAÇA VALOR VALER VALOR + 1\n  FIM REPITA\n  DIGA RESULTADO\nFIM",
+    "python": "resultado = 0\nvalor = 1\nfor _ in range(5):\n    resultado = resultado + valor\n    valor = valor + 1\nprint(resultado)",
+    "output": "15",
+    "error": null
+  },
+  {
+    "path": "pics/27-paginas-pares.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 2\n  ENQUANTO VALOR <= 10\n    DIGA VALOR\n    FAÇA VALOR VALER VALOR + 2\n  FIM ENQUANTO\nFIM",
+    "python": "valor = 2\nwhile valor <= 10:\n    print(valor)\n    valor = valor + 2",
+    "output": "2\n4\n6\n8\n10",
+    "error": null
+  },
+  {
+    "path": "pics/28-o-lado-direito-da-rua.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 1\n  ENQUANTO VALOR <= 10\n    FAÇA RESTO VALER VALOR % 2\n    SE RESTO != 0\n      DIGA VALOR\n    FIM SE\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
+    "python": "valor = 1\nwhile valor <= 10:\n    resto = valor % 2\n    if resto != 0:\n        print(valor)\n    valor = valor + 1",
+    "output": "1\n3\n5\n7\n9",
+    "error": null
+  },
+  {
+    "path": "pics/29-multiplos-de-5.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 0\n  ENQUANTO VALOR <= 20\n    FAÇA RESTO VALER VALOR % 5\n    SE RESTO = 0\n      DIGA VALOR\n    FIM SE\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
+    "python": "valor = 0\nwhile valor <= 20:\n    resto = valor % 5\n    if resto == 0:\n        print(valor)\n    valor = valor + 1",
+    "output": "0\n5\n10\n15\n20",
+    "error": null
+  },
+  {
+    "path": "pics/30-menos-o-7.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 0\n  ENQUANTO VALOR <= 10\n    SE VALOR != 7\n      DIGA VALOR\n    FIM SE\n    FAÇA VALOR VALER VALOR + 1\n  FIM ENQUANTO\nFIM",
+    "python": "valor = 0\nwhile valor <= 10:\n    if valor != 7:\n        print(valor)\n    valor = valor + 1",
+    "output": "0\n1\n2\n3\n4\n5\n6\n8\n9\n10",
+    "error": null
+  },
+  {
+    "path": "pics/extra-de-cabeca-para-baixo.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA 12 - 4\nFIM",
+    "python": "print(12 - 4)",
+    "output": "8",
+    "error": null
+  },
+  {
+    "path": "pics/extra-divisao-por-zero.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA 8 / 0\nFIM",
+    "python": "print(8 / 0)",
+    "output": "",
+    "error": "Não é possível dividir por zero."
+  },
+  {
+    "path": "pics/extra-faca-sem-variavel.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA ___ VALER 3 + 8\n  DIGA RESULTADO\nFIM",
+    "python": "",
+    "output": "",
+    "error": "Faltou a variável no bloco \"FAÇA ... VALER\"."
+  },
+  {
+    "path": "pics/extra-fim-sobrando.jpeg",
+    "pseudocode": "INÍCIO\nFIM SE\nFIM",
+    "python": "",
+    "output": "",
+    "error": "Sobrou o bloco \"FIM SE\": não há nenhum \"SE\" aberto para ele fechar."
+  },
+  {
+    "path": "pics/extra-fim-trocado.jpeg",
+    "pseudocode": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\n  FIM ENQUANTO\nFIM",
+    "python": "",
+    "output": "",
+    "error": "O \"REPITA\" foi fechado com o bloco errado. Troque \"FIM ENQUANTO\" por \"FIM REPITA\"."
+  },
+  {
+    "path": "pics/extra-foto-deitada.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 9\n  DIGA VALOR\nFIM",
+    "python": "valor = 9\nprint(valor)",
+    "output": "9",
+    "error": null
+  },
+  {
+    "path": "pics/extra-laco-infinito.jpeg",
+    "pseudocode": "INÍCIO\n  ENQUANTO 20 != 3\n    DIGA 4\n  FIM ENQUANTO\nFIM",
+    "python": "while 20 != 3:\n    print(4)",
+    "output": "4\n4\n4\n4\n4\n4\n4\n4\n...",
+    "error": "O algoritmo não parou sozinho - parece um laço infinito."
+  },
+  {
+    "path": "pics/extra-pecas-soltas.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 9\n  DIGA VALOR\nFIM",
+    "python": "valor = 9\nprint(valor)",
+    "output": "9",
+    "error": null
+  },
+  {
+    "path": "pics/extra-sem-fim-repita.jpeg",
+    "pseudocode": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\nFIM",
+    "python": "",
+    "output": "",
+    "error": "O \"REPITA\" não foi fechado. Faltou o bloco \"FIM REPITA\"."
+  },
+  {
+    "path": "pics/extra-sem-mostre.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 9\nFIM",
+    "python": "valor = 9",
+    "output": "",
+    "error": "O algoritmo rodou, mas não mostrou nada. Faltou o bloco \"DIGA\" ou algum bloco ficou fora da foto?"
+  },
+  {
+    "path": "pics/extra-variavel-sem-valor.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA QUANTIDADE\nFIM",
+    "python": "print(quantidade)",
+    "output": "",
+    "error": "O bloco \"QUANTIDADE\" foi usado antes de receber um valor."
+  },
+  {
+    "path": "pics/old/Img-1.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 9\n  DIGA RESULTADO\nFIM",
+    "python": "resultado = 9\nprint(resultado)",
+    "output": "9",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-10.jpeg",
+    "pseudocode": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\nFIM",
+    "python": "",
+    "output": "",
+    "error": "O \"REPITA\" não foi fechado. Faltou o bloco \"FIM REPITA\"."
+  },
+  {
+    "path": "pics/old/Img-11.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 8\n  FAÇA AMIGOS VALER 4\n  DIGA VALOR1 / AMIGOS\nFIM",
+    "python": "valor1 = 8\namigos = 4\nprint(valor1 / amigos)",
+    "output": "2",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-12.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 8 / 4\n  DIGA RESULTADO\nFIM",
+    "python": "resultado = 8 / 4\nprint(resultado)",
+    "output": "2",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-13.jpeg",
+    "pseudocode": "INÍCIO\n  REPITA 3 VEZES\n    DIGA 9\nFIM",
+    "python": "",
+    "output": "",
+    "error": "O \"REPITA\" não foi fechado. Faltou o bloco \"FIM REPITA\"."
+  },
+  {
+    "path": "pics/old/Img-14.jpeg",
+    "pseudocode": "INÍCIO\nFIM",
+    "python": "",
+    "output": "",
+    "error": "O algoritmo rodou, mas não mostrou nada. Faltou o bloco \"DIGA\" ou algum bloco ficou fora da foto?"
+  },
+  {
+    "path": "pics/old/Img-15.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 9\n  DIGA QUANTIDADE\nFIM",
+    "python": "quantidade = 9\nprint(quantidade)",
+    "output": "9",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-16.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 8\n  FAÇA VALOR2 VALER 3\n  FAÇA QUANTIDADE VALER VALOR1 + VALOR2\n  DIGA QUANTIDADE\nFIM",
+    "python": "valor1 = 8\nvalor2 = 3\nquantidade = valor1 + valor2\nprint(quantidade)",
+    "output": "11",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-17.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 9\n  DIGA RESULTADO\nFIM",
+    "python": "resultado = 9\nprint(resultado)",
+    "output": "9",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-18.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 4\n  DIGA VALOR\nFIM",
+    "python": "valor = 4\nprint(valor)",
+    "output": "4",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-19.jpeg",
+    "pseudocode": "INÍCIO\nFIM ENQUANTO\nDIGA VALOR2 SE 15\nINÍCIO\n  FAÇA REPITA RESULTADO 10 VALER 1\n    DIGA RESULTADO\n  FIM REPITA\nFIM",
+    "python": "",
+    "output": "",
+    "error": "Sobrou o bloco \"FIM ENQUANTO\": não há nenhum \"ENQUANTO\" aberto para ele fechar."
+  },
+  {
+    "path": "pics/old/Img-2.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR VALER 4\n  DIGA VALOR\nFIM",
+    "python": "valor = 4\nprint(valor)",
+    "output": "4",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-20.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA ___ VALER 3 + 8\n  DIGA RESULTADO\nFIM",
+    "python": "",
+    "output": "",
+    "error": "Faltou a variável no bloco \"FAÇA ... VALER\"."
+  },
+  {
+    "path": "pics/old/Img-21.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA QUANTIDADE\nFIM",
+    "python": "print(quantidade)",
+    "output": "",
+    "error": "O bloco \"QUANTIDADE\" foi usado antes de receber um valor."
+  },
+  {
+    "path": "pics/old/Img-3.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 3\n  DIGA QUANTIDADE\nFIM",
+    "python": "quantidade = 3\nprint(quantidade)",
+    "output": "3",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-4.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 9\n  DIGA QUANTIDADE\nFIM",
+    "python": "quantidade = 9\nprint(quantidade)",
+    "output": "9",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-5.jpeg",
+    "pseudocode": "INÍCIO\nFIM",
+    "python": "",
+    "output": "",
+    "error": "O algoritmo rodou, mas não mostrou nada. Faltou o bloco \"DIGA\" ou algum bloco ficou fora da foto?"
+  },
+  {
+    "path": "pics/old/Img-6.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA RESULTADO VALER 10 - 3\n  DIGA RESULTADO\nFIM",
+    "python": "resultado = 10 - 3\nprint(resultado)",
+    "output": "7",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-7.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 8\n  FAÇA VALOR2 VALER 3\n  FAÇA QUANTIDADE VALER VALOR1 + VALOR2\n  DIGA QUANTIDADE\nFIM",
+    "python": "valor1 = 8\nvalor2 = 3\nquantidade = valor1 + valor2\nprint(quantidade)",
+    "output": "11",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-8.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 7\n  DIGA QUANTIDADE\nFIM",
+    "python": "quantidade = 7\nprint(quantidade)",
+    "output": "7",
+    "error": null
+  },
+  {
+    "path": "pics/old/Img-9.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA VALOR1 VALER 8\n  FAÇA AMIGOS VALER 4\n  DIGA VALOR1 / AMIGOS\nFIM",
+    "python": "valor1 = 8\namigos = 4\nprint(valor1 / amigos)",
+    "output": "2",
+    "error": null
+  },
+  {
+    "path": "pics/old/img-22.jpeg",
+    "pseudocode": "INÍCIO\n  FAÇA QUANTIDADE VALER 5\n  DIGA QUANTIDADE\nFIM",
+    "python": "quantidade = 5\nprint(quantidade)",
+    "output": "5",
+    "error": null
+  },
+  {
+    "path": "pics/old/img-23.jpeg",
+    "pseudocode": "INÍCIO\n  SE 20 != 3\n    DIGA 4\n  FIM SE\nFIM",
     "python": "if 20 != 3:\n    print(4)",
     "output": "4",
     "error": null
   },
   {
-    "path": "pics/img-24.jpeg",
-    "pseudocode": "inicio\n  enquanto 20 != 3\n    mostre 4\n  fim enquanto\nfim",
+    "path": "pics/old/img-24.jpeg",
+    "pseudocode": "INÍCIO\n  ENQUANTO 20 != 3\n    DIGA 4\n  FIM ENQUANTO\nFIM",
     "python": "while 20 != 3:\n    print(4)",
     "output": "4\n4\n4\n4\n4\n4\n4\n4\n...",
-    "error": "O algoritmo n\u00e3o parou sozinho - parece um la\u00e7o infinito."
+    "error": "O algoritmo não parou sozinho - parece um laço infinito."
   },
   {
-    "path": "pics/img-25.jpeg",
-    "pseudocode": "inicio\n  mostre 10 - 3\nfim",
+    "path": "pics/old/img-25.jpeg",
+    "pseudocode": "INÍCIO\n  DIGA 10 - 3\nFIM",
     "python": "print(10 - 3)",
     "output": "7",
     "error": null

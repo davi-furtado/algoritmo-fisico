@@ -5,9 +5,11 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "blocks"), str(ROOT / "tests")]
 
 import cv2
+import problems
+from core_multiple import KIT_ANTIGO, ler
 
 from core import converter, interpreter, pipeline, reader
 
@@ -20,17 +22,27 @@ def rodar(*linhas):
 
 class TestFotos(unittest.TestCase):
     def test_fotos_de_exemplo(self):
-        esperados = json.loads((ROOT / "tests" / "results.json").read_text())
-        self.assertTrue(esperados)
+        esperados = json.loads((ROOT / "tests" / "results.json").read_text("utf-8"))
+        fotos = {
+            f.relative_to(ROOT).as_posix() for f in (ROOT / "pics").rglob("*.jpeg")
+        }
+        self.assertEqual({e["path"] for e in esperados}, fotos)
         for esperado in esperados:
             with self.subTest(esperado["path"]):
-                obtido = pipeline.process_file(ROOT / esperado["path"])
-                self.assertEqual({"path": esperado["path"]} | obtido, esperado)
+                self.assertEqual(ler(esperado["path"]), esperado)
 
-    def test_blocos_iguais_nos_dois_mapeamentos(self):
-        impressos = json.loads((ROOT / "blocks/blocks.json").read_text())
-        lidos = json.loads((ROOT / "core/blocks.json").read_text())
-        self.assertEqual(impressos, lidos)
+    def test_foto_de_cada_problema_da_a_resposta_do_gabarito(self):
+        for numero, problema in enumerate(problems.PROBLEMAS, 1):
+            with self.subTest(problema.titulo):
+                (foto,) = (ROOT / "pics").glob(f"{numero:02}-*.jpeg")
+                resultado = pipeline.process_file(foto)
+                self.assertEqual(resultado["output"], problema.saida)
+                self.assertIsNone(resultado["error"])
+
+    def test_foto_do_kit_antigo_avisa_em_vez_de_ler_errado(self):
+        resultado = pipeline.process_file(ROOT / "pics" / "old" / "Img-1.jpeg")
+        self.assertIn("kit antigo", resultado["error"])
+        self.assertEqual(resultado["pseudocode"], "")
 
 
 class TestLeitura(unittest.TestCase):
@@ -43,7 +55,7 @@ class TestLeitura(unittest.TestCase):
         ]
 
     def test_fechadores_empilhados_ficam_em_linhas_separadas(self):
-        # Distâncias medidas em pics/img-24.jpeg, em tamanhos de marcador
+        # Distâncias medidas em pics/old/img-24.jpeg, em tamanhos de marcador
         self.assertEqual(
             self.linhas(
                 (4.5, 18.5, "mostre"),
@@ -61,7 +73,7 @@ class TestLeitura(unittest.TestCase):
         )
 
     def test_marcadores_dos_operadores(self):
-        for nome, esperado in (("52_divisao_inteira", "//"), ("53_resto", "%")):
+        for nome, esperado in (("134_divisao_inteira", "//"), ("135_resto", "%")):
             imagem = cv2.imread(str(ROOT / f"blocks/arucos/{nome}.png"))
             self.assertEqual(reader.read_blocks(imagem), esperado)
 
@@ -103,9 +115,32 @@ class TestFechadores(unittest.TestCase):
 
     def test_python_nao_aparece_se_o_fechador_estiver_errado(self):
         # Img-10 tem um "REPITA" sem "FIM REPITA"
-        resultado = pipeline.process_file(ROOT / "pics" / "Img-10.jpeg")
+        resultado = pipeline.process_file(
+            ROOT / "pics" / "old" / "Img-10.jpeg", KIT_ANTIGO
+        )
         self.assertIn('Faltou o bloco "FIM REPITA"', resultado["error"])
         self.assertEqual(resultado["python"], "")
+
+
+class TestTextoDosBlocos(unittest.TestCase):
+    """A tela mostra as palavras em caixa alta, como nas peças."""
+
+    def test_pseudocodigo(self):
+        texto = "inicio\nvalor vale 7 * 2\nrepita 3\nmostre valor\nfim repita\nfim"
+        self.assertEqual(
+            converter.indent_pseudocode(texto),
+            "INÍCIO\n  FAÇA VALOR VALER 7 × 2\n  REPITA 3 VEZES\n"
+            "    DIGA VALOR\n  FIM REPITA\nFIM",
+        )
+
+    def test_peca_que_falta_vira_espaco_vazio(self):
+        self.assertIn(
+            "FAÇA ___ VALER 7", converter.indent_pseudocode("inicio\nvale 7\nfim")
+        )
+
+    def test_saida_e_erros(self):
+        self.assertEqual(rodar("mostre 3 == 3")[0], "VERDADEIRO")
+        self.assertIn('"QUANTIDADE"', rodar("mostre quantidade")[1])
 
 
 class TestAlgoritmos(unittest.TestCase):

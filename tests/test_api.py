@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from main import app
 
-FOTO = ROOT / "pics" / "Img-7.jpeg"
+FOTO = ROOT / "pics" / "02-cesta-de-frutas.jpeg"
 
 
 class TestApi(unittest.TestCase):

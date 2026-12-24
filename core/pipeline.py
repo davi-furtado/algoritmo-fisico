@@ -24,7 +24,7 @@ def _python_valido(codigo):
     return True
 
 
-def process_image(image) -> dict[str, str | None]:
+def process_image(image, blocos=reader.BLOCOS) -> dict[str, str | None]:
     """
     Recebe uma imagem do OpenCV e devolve um dicionário com:
       pseudocode, python, output, error
@@ -32,7 +32,13 @@ def process_image(image) -> dict[str, str | None]:
     result = {"pseudocode": "", "python": "", "output": "", "error": None}
 
     try:
-        raw = reader.read_blocks(image)
+        raw = reader.read_blocks(image, blocos)
+    except reader.KitAntigo:
+        result["error"] = (
+            "As peças da foto são de um kit antigo, que não é mais lido. "
+            "Imprima o kit atual (blocks/blocks.pdf)."
+        )
+        return result
     except (cv2.error, IndexError, TypeError, ValueError) as error:
         result["error"] = f"Não consegui analisar a foto. ({error})"
         return result
@@ -73,7 +79,7 @@ def process_image(image) -> dict[str, str | None]:
     return result
 
 
-def process_file(path) -> dict[str, str | None]:
+def process_file(path, blocos=reader.BLOCOS) -> dict[str, str | None]:
     """Mesma coisa, a partir de um caminho de arquivo."""
     image = cv2.imread(path)
     if image is None:
@@ -83,7 +89,7 @@ def process_file(path) -> dict[str, str | None]:
             "output": "",
             "error": "Não consegui abrir essa imagem.",
         }
-    return process_image(image)
+    return process_image(image, blocos)
 
 
 def process_bytes(data):

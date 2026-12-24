@@ -8,9 +8,11 @@ from httpx import post
 ROOT = Path(__file__).resolve().parent.parent
 URL = "http://localhost:8000/"
 
-expected = loads((ROOT / "tests" / "results.json").read_text())
+expected = loads((ROOT / "tests" / "results.json").read_text("utf-8"))
 failures = 0
 
+# O site não lê mais o kit antigo, das fotos de pics/old
+expected = [item for item in expected if "/old/" not in item["path"]]
 for item in expected:
     path = ROOT / item["path"]
     with open(path, "rb") as entry:

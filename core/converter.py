@@ -18,6 +18,8 @@ duas situações que apareciam nas fotos reais de sala de aula.
 
 import re
 
+from .labels import rotulo
+
 RECUO_PSEUDO = 2
 RECUO_PYTHON = 4
 
@@ -119,6 +121,23 @@ def indentation_levels(lines):
     return niveis
 
 
+def como_impresso(linha):
+    """Escreve a linha com as palavras das peças: "FAÇA VALOR VALER 7"."""
+    tokens = linha.split()
+    if "vale" in tokens:
+        meio = tokens.index("vale")
+        # O espaço vazio mostra onde faltou uma peça
+        variavel = [rotulo(t) for t in tokens[:meio]] or ["___"]
+        valor = [rotulo(t) for t in tokens[meio + 1 :]] or ["___"]
+        return " ".join(["FAÇA", *variavel, "VALER", *valor])
+
+    comando, argumentos = keyword(tokens)
+    palavras = [rotulo(comando), *(rotulo(t) for t in argumentos)]
+    if comando == "repita":
+        palavras.append("VEZES")
+    return " ".join(palavras)
+
+
 def indent_pseudocode(pseudocode):
     """Aplica o recuo visual ao pseudocódigo. Garante 'inicio' e 'fim'."""
     linhas = [l.strip() for l in pseudocode.split("\n") if l.strip()]
@@ -133,7 +152,9 @@ def indent_pseudocode(pseudocode):
     niveis = indentation_levels(linhas)
     # O último "fim" fecha o algoritmo inteiro, mesmo se faltou fechar algum bloco
     niveis[-1] = 0
-    return "\n".join(" " * (n * RECUO_PSEUDO) + l for l, n in zip(linhas, niveis))
+    return "\n".join(
+        " " * (n * RECUO_PSEUDO) + como_impresso(l) for l, n in zip(linhas, niveis)
+    )
 
 
 def _expr_para_python(expressao):

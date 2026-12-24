@@ -50,14 +50,18 @@ algoritmo-fisico/
 ├── blocks/
 │   ├── blocks.json                # Mapeamento dos IDs ArUco
 │   ├── blocks.pdf                 # Blocos físicos para impressão
-│   ├── problems.pdf               # Exercícios de lógica
+│   ├── problems.pdf               # 30 problemas de lógica para os alunos
+│   ├── answers.pdf                # Gabarito do professor
 │   ├── generator.py               # Geração dos marcadores
 │   ├── pdf.py                     # Desenho do blocks.pdf
+│   ├── problems.py                # Problemas, soluções e seus PDFs
+│   ├── assembly.py                # Montagem de um algoritmo com as peças
+│   ├── fonts/                     # Fonte dos enunciados (Lexend)
 │   └── arucos/                    # PNGs dos marcadores gerados
 ├── core/
-│   ├── blocks.json                # Mapeamento usado pelo núcleo
 │   ├── converter.py               # Limpeza e conversão para Python
 │   ├── interpreter.py             # Interpretador seguro do pseudocódigo
+│   ├── labels.py                  # Texto impresso em cada bloco
 │   ├── pipeline.py                # Entrada única do processamento
 │   └── reader.py                  # Leitura e ordenação dos ArUco
 ├── frontend/
@@ -68,7 +72,8 @@ algoritmo-fisico/
 │   ├── vite.config.js
 │   ├── public/
 │   │   ├── favicon.svg
-│   │   └── JetBrainsMonoNL-Bold.ttf
+│   │   ├── JetBrainsMonoNL-Bold.ttf
+│   │   └── Lexend-*.woff2
 │   └── src/
 │       ├── App.jsx                # Interface web e integração com a API
 │       ├── api.js                 # Envio da foto para a API
@@ -77,15 +82,20 @@ algoritmo-fisico/
 │       ├── index.jsx              # Ponto de entrada React
 │       └── components/            # Componentes React
 │           ├── ActionButton.jsx
+│           ├── Backdrop.jsx
 │           ├── CodePanel.jsx
+│           ├── GlassToggle.jsx
 │           └── ZoomDialog.jsx
 ├── site/                          # Site já compilado, servido pelo main.py
-├── pics/                          # Imagens de teste e exemplos
+├── pics/                          # Imagens de teste do kit atual
+│   └── old/                       # Fotos do kit antigo
 └── tests/
     ├── api.py                     # Testes da API
     ├── api_multiple.py            # Testes da API com várias imagens
     ├── core.py                    # Testes do núcleo
     ├── core_multiple.py           # Testes do núcleo com várias imagens
+    ├── photos.py                  # Geração das imagens de pics/
+    ├── blocks_kit_antigo.json     # IDs usados nas fotos de pics/old/
     ├── test_api.py                # Teste de integração da API com o site
     ├── test_blocks.py             # Testes automáticos do kit de blocos
     ├── test_core.py               # Testes automáticos do núcleo
@@ -178,8 +188,8 @@ npm run format    # Biome
 npm run check     # Biome
 ```
 
-A fonte `JetBrains Mono` usada nas caixas de código está em
-`frontend/public/JetBrainsMonoNL-Bold.ttf`.
+As fontes ficam em `frontend/public/`, para o site funcionar sem internet:
+`JetBrains Mono` no título e nas caixas de código e `Lexend` no resto.
 
 ## Funcionamento interno
 
@@ -193,7 +203,7 @@ A fonte `JetBrains Mono` usada nas caixas de código está em
 
 O interpretador suporta variáveis, expressões aritméticas, comparadores,
 condicionais (`se`, `senao se`, `senao`), repetições (`repita`) e laços
-(`enquanto`), de acordo com os blocos definidos em `core/blocks.json`.
+(`enquanto`), de acordo com os blocos definidos em `blocks/blocks.json`.
 
 Cada bloco de fechamento tem uma função só: `fim se` fecha o `se`, `fim repita`
 fecha o `repita`, `fim enquanto` fecha o `enquanto` e `fim` encerra o algoritmo.
@@ -205,12 +215,22 @@ Trocar, esquecer ou deixar sobrar um deles gera uma mensagem de erro.
 uv run python -m unittest discover tests
 ```
 
-Os testes conferem a API com o site, o kit de blocos e as regras do
-interpretador, e comparam a leitura das fotos de
-`pics/` com `tests/results.json`. Quando uma mudança no resultado for
+Os testes conferem a API com o site, o kit de blocos, a solução dos 30 problemas
+e as regras do interpretador, e comparam a leitura das fotos de `pics/` com
+`tests/results.json`. Quando uma mudança no resultado for
 intencional, atualize esse arquivo com `uv run tests/core_multiple.py`.
 
+As imagens de `pics/` são **sintéticas**: `uv run tests/photos.py` desenha as
+peças do kit sobre uma mesa, com sombra, perspectiva e ruído. Há uma para cada
+problema e outras com erros comuns. As de `pics/old/` são fotos reais, mas do kit
+antigo. Fotos reais do kit atual podem ser incluídas em `pics/`; depois, rode
+`uv run tests/core_multiple.py`.
+
 ## Blocos físicos
+
+> **Kits impressos antes desta versão não funcionam mais.** Os marcadores
+> passaram de 0–53 para 100–153, e o site avisa quando a foto só tem peças
+> antigas. Imprima o `blocks.pdf` atual e não misture os dois kits.
 
 `blocks/blocks.json` relaciona cada ID do marcador com uma palavra do
 pseudocódigo. `blocks/arucos/` contém as imagens dos marcadores. Para gerar ou
@@ -229,7 +249,14 @@ menores peças medem 36 × 20 mm; para um kit ainda maior, imprima em A3 com 141
 uv run blocks/pdf.py
 ```
 
-`blocks/problems.pdf` contém exercícios para montagem e teste dos algoritmos.
+`blocks/problems.pdf` contém 30 problemas em ordem de dificuldade, e
+`blocks/answers.pdf` traz uma solução de cada um montada com as peças. Um kit
+basta para montar qualquer uma delas. Para mudar os problemas, edite
+`blocks/problems.py` e gere os dois arquivos de novo:
+
+```powershell
+uv run blocks/problems.py
+```
 
 ## Licença
 
