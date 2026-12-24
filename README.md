@@ -66,6 +66,9 @@ algoritmo-fisico/
 │   ├── labels.py                  # Texto impresso em cada bloco
 │   ├── pipeline.py                # Entrada única do processamento
 │   └── reader.py                  # Leitura e ordenação dos ArUco
+├── docs/
+│   ├── erros-e-cores.md           # Documentação dos erros e das cores
+│   └── generate.py                # Geração do documento acima
 ├── frontend/
 │   ├── .gitignore
 │   ├── index.html
@@ -221,6 +224,9 @@ como esquecer o `inicio`.
 As explicações ficam todas em `core/errors.py`, separadas do resto do código, e
 podem ser reescritas para a idade da turma. Os testes executam os exemplos delas
 para garantir que funcionam.
+
+Todos os erros e as cores usadas no código estão documentados em
+[docs/erros-e-cores.md](docs/erros-e-cores.md).
 
 ## Testes
 
