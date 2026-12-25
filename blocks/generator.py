@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 import cv2
+import imagecodecs
 from cv2 import aruco
 
 
@@ -91,11 +92,11 @@ def generate_aruco_markers(
         )
 
         name = sanitize_filename(text)
-        filename = f"{marker_id}_{name}.png"
+        filename = f"{marker_id}_{name}.jxl"
         filepath = os.path.join(output_dir, filename)
 
         # Salva a imagem final gerada
-        cv2.imwrite(filepath, marker)
+        Path(filepath).write_bytes(imagecodecs.jpegxl_encode(marker, lossless=True))
 
 
 if __name__ == "__main__":

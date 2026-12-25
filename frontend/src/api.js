@@ -14,6 +14,21 @@ function failure(error) {
   }
 }
 
+/** Endereço de uma cópia em JPEG da foto, ou null se não der. */
+export async function fetchPreview(file) {
+  const form = new FormData()
+  form.append('file', file)
+  try {
+    const response = await fetch(`${API_URL}preview`, {
+      method: 'POST',
+      body: form
+    })
+    return response.ok ? URL.createObjectURL(await response.blob()) : null
+  } catch {
+    return null
+  }
+}
+
 export async function convertImage(file) {
   const form = new FormData()
   form.append('file', file)

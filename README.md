@@ -20,7 +20,7 @@ O repositório contém duas superfícies de uso:
 
 ## Funcionalidades
 
-- Detecção de marcadores ArUco em imagens JPG, JPEG, PNG, BMP e WEBP.
+- Detecção de marcadores ArUco em imagens JPG, JPEG, PNG, BMP, WEBP e JPEG XL (JXL).
 - Correção da orientação da foto e agrupamento proporcional dos blocos em
   linhas.
 - Reconstrução e indentação do pseudocódigo.
@@ -60,7 +60,7 @@ algoritmo-fisico/
 │   ├── problems.py                # Problemas, soluções e seus PDFs
 │   ├── assembly.py                # Montagem de um algoritmo com as peças
 │   ├── fonts/                     # Fonte dos enunciados (Lexend)
-│   └── arucos/                    # PNGs dos marcadores gerados
+│   └── arucos/                    # Imagens dos marcadores, em JPEG XL
 ├── core/
 │   ├── __init__.py                # Torna core/ um pacote Python
 │   ├── converter.py               # Limpeza e conversão para Python
@@ -68,6 +68,7 @@ algoritmo-fisico/
 │   ├── interpreter.py             # Interpretador seguro do pseudocódigo
 │   ├── labels.py                  # Texto impresso em cada bloco
 │   ├── pipeline.py                # Entrada única do processamento
+│   ├── images.py                  # Abertura das imagens, inclusive JXL
 │   └── reader.py                  # Leitura e ordenação dos ArUco
 ├── docs/
 │   ├── erros-e-cores.md           # Documentação dos erros e das cores
@@ -122,7 +123,7 @@ algoritmo-fisico/
 - [uv](https://docs.astral.sh/uv/) para instalar e executar o ambiente Python.
 - Node.js e npm apenas para quem for alterar o frontend.
 
-As dependências Python incluem FastAPI[standard], OpenCV, NumPy e Pillow. As dependências do site incluem React, React DOM, Vite e os plugins do Biome.
+As dependências Python incluem FastAPI[standard], OpenCV, NumPy, imagecodecs (para JPEG XL) e Pillow. As dependências do site incluem React, React DOM, Vite e os plugins do Biome.
 
 ## Como usar em sala
 
@@ -166,7 +167,7 @@ Content-Type: multipart/form-data
 Campo: file
 ```
 
-Formatos aceitos: JPG, JPEG, PNG, BMP e WEBP. A resposta contém:
+Formatos aceitos: JPG, JPEG, PNG, BMP, WEBP e JXL. A resposta contém:
 
 ```json
 {
@@ -260,6 +261,10 @@ as regras do interpretador e se a documentação de erros e cores está em dia
 (`docs/erros-e-cores.md`; para atualizá-la, rode `uv run docs/generate.py`), e comparam a leitura das fotos de `pics/` com
 `tests/results.json`. Quando uma mudança no resultado for
 intencional, atualize esse arquivo com `uv run tests/core_multiple.py`.
+
+As fotos de `pics/` estão em JPEG XL sem perdas em relação aos JPEG originais,
+que podem ser reconstruídos byte a byte com `imagecodecs.jpegxl_decode_jpeg`.
+O navegador que não mostra `.jxl` recebe do programa uma cópia em JPEG.
 
 As imagens de `pics/` são **sintéticas**: `uv run tests/photos.py` desenha as
 peças do kit sobre uma mesa, com sombra, perspectiva e ruído. Há uma para cada
