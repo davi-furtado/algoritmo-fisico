@@ -7,11 +7,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import cv2
+import imagecodecs
 from fastapi.testclient import TestClient
 
+from core import images
 from main import app
 
-FOTO = ROOT / "pics" / "02-cesta-de-frutas.jpeg"
+FOTO = ROOT / "pics" / "02-cesta-de-frutas.jxl"
 
 
 class TestApi(unittest.TestCase):
@@ -22,10 +25,30 @@ class TestApi(unittest.TestCase):
         for rota in ("/api/", "/"):
             with self.subTest(rota):
                 resposta = self.client.post(
-                    rota, files={"file": ("foto.jpeg", FOTO.read_bytes())}
+                    rota, files={"file": ("foto.jxl", FOTO.read_bytes())}
                 )
                 self.assertEqual(resposta.status_code, 200)
                 self.assertEqual(resposta.json()["output"], "11")
+
+    def test_jxl_que_nao_veio_de_um_jpeg(self):
+        pixels = cv2.cvtColor(images.read(FOTO), cv2.COLOR_BGR2RGB)
+        nativa = imagecodecs.jpegxl_encode(pixels)
+        resposta = self.client.post("/api/", files={"file": ("foto.jxl", nativa)})
+        self.assertEqual(resposta.json()["output"], "11")
+
+    def test_copia_em_jpeg_para_o_navegador(self):
+        resposta = self.client.post(
+            "/api/preview", files={"file": ("foto.jxl", FOTO.read_bytes())}
+        )
+        self.assertEqual(resposta.headers["content-type"], "image/jpeg")
+        self.assertTrue(resposta.content.startswith(b"\xff\xd8"))
+
+    def test_jxl_estragado(self):
+        arquivo = {"file": ("a.jxl", b"\xff\x0alixo")}
+        corrompida = self.client.post("/api/", files=arquivo)
+        self.assertIn("Não consegui abrir", corrompida.json()["error"])
+        previa = self.client.post("/api/preview", files=arquivo)
+        self.assertEqual(previa.status_code, 415)
 
     def test_arquivos_que_nao_sao_foto(self):
         texto = self.client.post("/api/", files={"file": ("a.txt", b"x")})

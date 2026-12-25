@@ -11,9 +11,8 @@ import ast
 import logging
 
 import cv2
-import numpy as np
 
-from . import converter, interpreter, reader
+from . import converter, images, interpreter, reader
 from .errors import ErroDeAlgoritmo
 
 logger = logging.getLogger(__name__)
@@ -111,7 +110,7 @@ def process_image(image, blocos=reader.BLOCOS) -> dict:
 
 def process_file(path, blocos=reader.BLOCOS) -> dict:
     """Mesma coisa, a partir de um caminho de arquivo."""
-    image = cv2.imread(path)
+    image = images.read(path)
     if image is None:
         return _resultado(ErroDeAlgoritmo("imagem_invalida"))
     return process_image(image, blocos)
@@ -119,8 +118,7 @@ def process_file(path, blocos=reader.BLOCOS) -> dict:
 
 def process_bytes(data) -> dict:
     """Mesma coisa, a partir dos bytes da imagem (útil no app e na API)."""
-    array = np.frombuffer(data, dtype=np.uint8)
-    image = cv2.imdecode(array, cv2.IMREAD_COLOR)
+    image = images.decode(data)
     if image is None:
         return _resultado(ErroDeAlgoritmo("imagem_invalida"))
     return process_image(image)

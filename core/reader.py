@@ -29,6 +29,8 @@ import os
 import cv2
 import numpy as np
 
+from . import images
+
 # --------------------------------------------------------------------------
 # Configuração
 # --------------------------------------------------------------------------
@@ -188,7 +190,7 @@ def read_blocks(image, blocos=BLOCOS):
 
 def read_file(path):
     """Lê uma imagem do disco e devolve o pseudocódigo. None se não abrir."""
-    imagem = cv2.imread(path)
+    imagem = images.read(path)
     if imagem is None:
         return None
     return read_blocks(imagem)

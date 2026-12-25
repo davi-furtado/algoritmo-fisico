@@ -18,6 +18,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "blocks")]
 
 import assembly
 import cv2
+import imagecodecs
 import numpy as np
 import pdf
 import problems
@@ -143,7 +144,7 @@ def nome_de_arquivo(titulo):
 def cenas():
     """Pares (nome do arquivo, argumentos de fotografar)."""
     for numero, problema in enumerate(problems.PROBLEMAS, 1):
-        nome = f"{numero:02}-{nome_de_arquivo(problema.titulo)}.jpeg"
+        nome = f"{numero:02}-{nome_de_arquivo(problema.titulo)}.jxl"
         yield nome, (problema.linhas, numero)
     for semente, (nome, (linhas, soltas, giro)) in enumerate(EXTRAS.items(), 100):
         inteiro = [*linhas]
@@ -151,7 +152,7 @@ def cenas():
             inteiro.insert(0, "inicio")
         if nome != "sem-fim":
             inteiro.append("fim")
-        yield f"extra-{nome}.jpeg", (inteiro, semente, soltas, giro)
+        yield f"extra-{nome}.jxl", (inteiro, semente, soltas, giro)
 
 
 if __name__ == "__main__":
@@ -159,4 +160,6 @@ if __name__ == "__main__":
     PASTA.mkdir(parents=True, exist_ok=True)
     for nome, argumentos in cenas():
         foto = fotografar(*argumentos)
-        cv2.imwrite(str(PASTA / nome), foto, [cv2.IMWRITE_JPEG_QUALITY, 82])
+        _, jpeg = cv2.imencode(".jpeg", foto, [cv2.IMWRITE_JPEG_QUALITY, 82])
+        # Transcodificação sem perdas: o JPEG pode ser reconstruído
+        (PASTA / nome).write_bytes(imagecodecs.jpegxl_encode_jpeg(jpeg.tobytes()))

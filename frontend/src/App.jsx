@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MdImage, MdPhotoCamera } from 'react-icons/md'
-import { convertImage } from './api'
+import { convertImage, fetchPreview } from './api'
 import { copyToClipboard } from './clipboard'
 import { ActionButton } from './components/ActionButton'
 import { Backdrop } from './components/Backdrop'
@@ -10,7 +10,8 @@ import { GlassToggle } from './components/GlassToggle'
 import { Stepper } from './components/Stepper'
 import { ZoomDialog } from './components/ZoomDialog'
 
-const ACCEPTED_TYPES = 'image/jpeg,image/png,image/bmp,image/webp'
+const ACCEPTED_TYPES =
+  'image/jpeg,image/png,image/bmp,image/webp,image/jxl,.jxl'
 const LANGUAGES = [
   ['pseudocode', 'Pseudocódigo'],
   ['python', 'Python']
@@ -30,6 +31,8 @@ export default function App() {
   const [zoom, setZoom] = useState(false)
   const [message, setMessage] = useState('')
 
+  const fileRef = useRef(null)
+
   // Libera a memória da foto anterior quando ela é trocada
   useEffect(() => () => URL.revokeObjectURL(image), [image])
 
@@ -39,6 +42,7 @@ export default function App() {
     event.target.value = ''
     if (!file) return
 
+    fileRef.current = file
     setImage(URL.createObjectURL(file))
     setResult(null)
     setStepIndex(null)
@@ -50,6 +54,15 @@ export default function App() {
     }
     setResult(converted)
     setLoading(false)
+  }
+
+  // Alguns navegadores não mostram .jxl: o programa devolve uma cópia em JPEG
+  async function showPreview() {
+    const file = fileRef.current
+    if (!/\.jxl$/i.test(file.name) && file.type !== 'image/jxl') return
+    const url = await fetchPreview(file)
+    // A foto pode ter sido trocada enquanto a cópia era feita
+    if (url && fileRef.current === file) setImage(url)
   }
 
   async function copyText(value) {
@@ -103,7 +116,7 @@ export default function App() {
         <input
           ref={cameraRef}
           type="file"
-          accept="image/*"
+          accept="image/*,.jxl"
           capture="environment"
           hidden
           onChange={chooseImage}
@@ -132,7 +145,7 @@ export default function App() {
             className="preview-button"
             onClick={() => setZoom(true)}
           >
-            <img src={image} alt="Foto do algoritmo" />
+            <img src={image} alt="Foto do algoritmo" onError={showPreview} />
             <span>Ampliar</span>
           </button>
         )}

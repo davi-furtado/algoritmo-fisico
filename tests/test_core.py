@@ -10,11 +10,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "blocks"), str(ROOT / "tests")]
 
-import cv2
 import problems
 from core_multiple import KIT_ANTIGO, ler
 
-from core import converter, interpreter, pipeline, reader
+from core import converter, images, interpreter, pipeline, reader
 from core.errors import ERROS, EXEMPLO_ESPACO, EXEMPLO_FECHADOR, ErroDeAlgoritmo
 
 
@@ -36,9 +35,7 @@ def erro_de(*linhas):
 class TestFotos(unittest.TestCase):
     def test_fotos_de_exemplo(self):
         esperados = json.loads((ROOT / "tests" / "results.json").read_text("utf-8"))
-        fotos = {
-            f.relative_to(ROOT).as_posix() for f in (ROOT / "pics").rglob("*.jpeg")
-        }
+        fotos = {f.relative_to(ROOT).as_posix() for f in (ROOT / "pics").rglob("*.jxl")}
         self.assertEqual({e["path"] for e in esperados}, fotos)
         for esperado in esperados:
             with self.subTest(esperado["path"]):
@@ -47,13 +44,13 @@ class TestFotos(unittest.TestCase):
     def test_foto_de_cada_problema_da_a_resposta_do_gabarito(self):
         for numero, problema in enumerate(problems.PROBLEMAS, 1):
             with self.subTest(problema.titulo):
-                (foto,) = (ROOT / "pics").glob(f"{numero:02}-*.jpeg")
+                (foto,) = (ROOT / "pics").glob(f"{numero:02}-*.jxl")
                 resultado = pipeline.process_file(foto)
                 self.assertEqual(resultado["output"], problema.saida)
                 self.assertIsNone(resultado["error"])
 
     def test_foto_do_kit_antigo_avisa_em_vez_de_ler_errado(self):
-        resultado = pipeline.process_file(ROOT / "pics" / "old" / "Img-1.jpeg")
+        resultado = pipeline.process_file(ROOT / "pics" / "old" / "Img-1.jxl")
         self.assertIn("kit antigo", resultado["error"])
         self.assertEqual(resultado["pseudocode"], "")
 
@@ -68,7 +65,7 @@ class TestLeitura(unittest.TestCase):
         ]
 
     def test_fechadores_empilhados_ficam_em_linhas_separadas(self):
-        # Distâncias medidas em pics/old/img-24.jpeg, em tamanhos de marcador
+        # Distâncias medidas em pics/old/img-24.jxl, em tamanhos de marcador
         self.assertEqual(
             self.linhas(
                 (4.5, 18.5, "mostre"),
@@ -87,7 +84,7 @@ class TestLeitura(unittest.TestCase):
 
     def test_marcadores_dos_operadores(self):
         for nome, esperado in (("134_divisao_inteira", "//"), ("135_resto", "%")):
-            imagem = cv2.imread(str(ROOT / f"blocks/arucos/{nome}.png"))
+            imagem = images.read(ROOT / f"blocks/arucos/{nome}.jxl")
             self.assertEqual(reader.read_blocks(imagem), esperado)
 
 
@@ -129,7 +126,7 @@ class TestFechadores(unittest.TestCase):
     def test_python_nao_aparece_se_o_fechador_estiver_errado(self):
         # Img-10 tem um "REPITA" sem "FIM REPITA"
         resultado = pipeline.process_file(
-            ROOT / "pics" / "old" / "Img-10.jpeg", KIT_ANTIGO
+            ROOT / "pics" / "old" / "Img-10.jxl", KIT_ANTIGO
         )
         self.assertIn('Faltou o bloco "FIM REPITA"', resultado["error"])
         self.assertEqual(resultado["python"], "")

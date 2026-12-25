@@ -11,9 +11,12 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import imagecodecs
+from PIL import Image
 from reportlab.lib.colors import Color, HexColor, white
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -440,10 +443,10 @@ def desenhar(canvas, peca, x0, y0):
         x, y = x0 + x, y0 - centro
         if tipo == "marcador":
             bloco = dados[0]
-            arquivo = f"{IDS[bloco]}_{sanitize_filename(bloco)}.png"
-            canvas.drawImage(
-                str(PASTA / "arucos" / arquivo), x, y - tamanho / 2, tamanho, tamanho
-            )
+            arquivo = f"{IDS[bloco]}_{sanitize_filename(bloco)}.jxl"
+            dados = (PASTA / "arucos" / arquivo).read_bytes()
+            imagem = ImageReader(Image.fromarray(imagecodecs.jpegxl_decode(dados)))
+            canvas.drawImage(imagem, x, y - tamanho / 2, tamanho, tamanho)
         elif tipo == "texto":
             canvas.setFillColor(cor_do_texto(peca.cor))
             canvas.setFont(FONTE, tamanho)

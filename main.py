@@ -5,17 +5,19 @@ from pathlib import Path
 from threading import Timer
 from typing import Annotated
 
+import cv2
 from fastapi import (
     FastAPI,
     File,
     HTTPException,
+    Response,
     UploadFile,
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from core import pipeline
+from core import images, pipeline
 from schemas import ConversionResponse, ErrorResponse, ValidationErrorResponse
 
 PORT = 8000
@@ -64,7 +66,7 @@ async def convert(
         File(
             description=(
                 "Imagem contendo os blocos físicos do algoritmo. "
-                "Formatos aceitos: JPG, JPEG, PNG, BMP ou WEBP."
+                "Formatos aceitos: JPG, JPEG, PNG, BMP, WEBP ou JXL."
             )
         ),
     ],
@@ -98,6 +100,7 @@ async def convert(
         "image/png": ".png",
         "image/bmp": ".bmp",
         "image/webp": ".webp",
+        "image/jxl": ".jxl",
     }
 
     ext = Path(str(file.filename)).suffix.lower()
@@ -107,7 +110,7 @@ async def convert(
     if ext not in supported_types.values():
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Formato de arquivo não suportado. Use JPG, JPEG, PNG, BMP ou WEBP.",
+            detail="Formato de arquivo não suportado. Use JPG, JPEG, PNG, BMP, WEBP ou JXL.",
         )
 
     try:
@@ -121,6 +124,17 @@ async def convert(
         ) from error
 
     return ConversionResponse(**result)
+
+
+@app.post("/api/preview", include_in_schema=False)
+async def preview(file: UploadFile) -> Response:
+    """Cópia em JPEG, para o navegador que não mostra o formato da foto."""
+    content = await file.read()
+    image = await asyncio.to_thread(images.decode, content)
+    if image is None:
+        raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+    _, jpeg = cv2.imencode(".jpeg", image)
+    return Response(jpeg.tobytes(), media_type="image/jpeg")
 
 
 # Site já compilado (npm run build em frontend/). Fica por último para não

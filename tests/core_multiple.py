@@ -24,7 +24,7 @@ def ler(caminho):
 
 
 if __name__ == "__main__":
-    fotos = sorted((ROOT / "pics").rglob("*.jpeg"))
+    fotos = sorted((ROOT / "pics").rglob("*.jxl"))
     results = [ler(foto.relative_to(ROOT).as_posix()) for foto in fotos]
     with open(ROOT / "tests" / "results.json", "w", encoding="utf-8") as file:
         dump(results, file, indent=2, ensure_ascii=False)
