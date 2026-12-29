@@ -1,0 +1,16 @@
+.git
+.github
+.gitignore
+.dockerignore
+Dockerfile
+*.md
+docs
+.venv
+__pycache__
+*.pyc
+build
+dist
+*.spec
+frontend
+pics
+tests
