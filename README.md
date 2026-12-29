@@ -337,6 +337,7 @@ algoritmo-fisico/
 │   └── test_docs.py            # confere se erros-e-cores.md está em dia
 ├── .dockerignore
 ├── .editorconfig
+├── .gitattributes
 ├── .gitignore
 ├── .python-version
 ├── Dockerfile                  # imagem Docker

@@ -211,6 +211,7 @@ algoritmo-fisico/
 │   └── test_docs.py            # checks that erros-e-cores.md is up to date
 ├── .dockerignore
 ├── .editorconfig
+├── .gitattributes
 ├── .gitignore
 ├── .python-version
 ├── Dockerfile                  # Docker image
