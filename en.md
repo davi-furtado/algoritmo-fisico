@@ -136,7 +136,92 @@ uv run python -m unittest discover tests
 
 The tests check the API with the website, the block kit, the solution of the 30 problems, the interpreter rules and the error documentation, and compare the reading of the photos in `pics/` with `tests/results.json`.
 
-The full project structure is in the [Portuguese README](README.md#estrutura).
+### Structure
+
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*" "site/*"`); the comments were added by hand:
+
+```text
+algoritmo-fisico/
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # checks the code on every push and pull request
+├── blocks/
+│   ├── arucos/                 # marker images, in JPEG XL
+│   ├── fonts/                  # font of the problem statements (Lexend)
+│   │   ├── Lexend-400.ttf
+│   │   └── OFL.txt
+│   ├── assembly.py             # assembles an algorithm with the pieces
+│   ├── blocks.json             # ArUco ID mapping
+│   ├── blocks.pdf              # physical blocks to print
+│   ├── gabarito.pdf            # teacher's answer key
+│   ├── generator.py            # generates the markers
+│   ├── pdf.py                  # draws blocks.pdf
+│   ├── problems.pdf            # 30 logic problems for the students
+│   └── problems.py             # problems, solutions and their PDFs
+├── core/
+│   ├── __init__.py             # makes core/ a Python package
+│   ├── converter.py            # cleanup and conversion to Python
+│   ├── errors.py               # error explanations shown to the students
+│   ├── images.py               # opens the images, including JXL
+│   ├── interpreter.py          # safe pseudocode interpreter
+│   ├── labels.py               # text printed on each block
+│   ├── pipeline.py             # single entry point of the processing
+│   └── reader.py               # reads and sorts the ArUco markers
+├── docs/
+│   ├── capa.webp               # image of this README
+│   ├── erros-e-cores.md        # documentation of errors and colors
+│   └── generate.py             # generates the document above
+├── frontend/
+│   ├── public/                 # favicon and fonts
+│   ├── src/
+│   │   ├── components/         # React components
+│   │   │   ├── ActionButton.jsx
+│   │   │   ├── Backdrop.jsx
+│   │   │   ├── CodeLines.jsx
+│   │   │   ├── CodePanel.jsx
+│   │   │   ├── ErrorPanel.jsx
+│   │   │   ├── GlassToggle.jsx
+│   │   │   ├── Stepper.jsx
+│   │   │   └── ZoomDialog.jsx
+│   │   ├── api.js              # sends the photo to the API
+│   │   ├── App.jsx             # web interface and API integration
+│   │   ├── clipboard.js        # copies text
+│   │   ├── highlight.js        # code colors, the same as the pieces
+│   │   ├── index.css           # layout and visual theme
+│   │   └── index.jsx           # React entry point
+│   ├── .gitignore
+│   ├── biome.json              # Biome settings
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── pics/                       # test images of the current kit and the old one (old/)
+├── site/                       # built website, served by main.py
+├── tests/
+│   ├── api.py                  # API tests
+│   ├── api_multiple.py         # API tests with several images
+│   ├── blocks_kit_antigo.json  # IDs used in the photos of pics/old/
+│   ├── core.py                 # core tests
+│   ├── core_multiple.py        # core tests with several images
+│   ├── photos.py               # generates the images in pics/
+│   ├── results.json            # expected or recorded results
+│   ├── test_api.py             # integration test of the API with the website
+│   ├── test_blocks.py          # automated tests of the block kit
+│   ├── test_core.py            # automated tests of the core
+│   └── test_docs.py            # checks that erros-e-cores.md is up to date
+├── .dockerignore
+├── .editorconfig
+├── .gitignore
+├── .python-version
+├── Dockerfile                  # Docker image
+├── en.md
+├── LICENSE
+├── main.py                     # FastAPI API and POST / endpoint
+├── pyproject.toml
+├── README.md                   # this README in Portuguese
+├── schemas.py                  # API response formats
+└── uv.lock
+```
 
 ## Release history
 

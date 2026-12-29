@@ -261,89 +261,89 @@ antigo. Fotos reais do kit atual podem ser incluídas em `pics/`; depois, rode
 
 ### Estrutura
 
-A árvore foi revisada com `uv run pyletree -g`. O diretório `.git` e os
-artefatos gerados (`node_modules` e caches locais) não são
-fontes do aplicativo e, por isso, estão omitidos da representação abaixo.
+Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*" "site/*"`); os comentários foram acrescentados à mão:
 
 ```text
 algoritmo-fisico/
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # confere o código a cada push e pull request
+├── blocks/
+│   ├── arucos/                 # imagens dos marcadores, em JPEG XL
+│   ├── fonts/                  # fonte dos enunciados (Lexend)
+│   │   ├── Lexend-400.ttf
+│   │   └── OFL.txt
+│   ├── assembly.py             # montagem de um algoritmo com as peças
+│   ├── blocks.json             # mapeamento dos IDs ArUco
+│   ├── blocks.pdf              # blocos físicos para impressão
+│   ├── gabarito.pdf            # gabarito do professor
+│   ├── generator.py            # geração dos marcadores
+│   ├── pdf.py                  # desenho do blocks.pdf
+│   ├── problems.pdf            # 30 problemas de lógica para os alunos
+│   └── problems.py             # problemas, soluções e seus PDFs
+├── core/
+│   ├── __init__.py             # torna core/ um pacote Python
+│   ├── converter.py            # limpeza e conversão para Python
+│   ├── errors.py               # explicações de erro mostradas aos alunos
+│   ├── images.py               # abertura das imagens, inclusive JXL
+│   ├── interpreter.py          # interpretador seguro do pseudocódigo
+│   ├── labels.py               # texto impresso em cada bloco
+│   ├── pipeline.py             # entrada única do processamento
+│   └── reader.py               # leitura e ordenação dos ArUco
+├── docs/
+│   ├── capa.webp               # imagem deste README
+│   ├── erros-e-cores.md        # documentação dos erros e das cores
+│   └── generate.py             # geração do documento acima
+├── frontend/
+│   ├── public/                 # favicon e fontes
+│   ├── src/
+│   │   ├── components/         # componentes React
+│   │   │   ├── ActionButton.jsx
+│   │   │   ├── Backdrop.jsx
+│   │   │   ├── CodeLines.jsx
+│   │   │   ├── CodePanel.jsx
+│   │   │   ├── ErrorPanel.jsx
+│   │   │   ├── GlassToggle.jsx
+│   │   │   ├── Stepper.jsx
+│   │   │   └── ZoomDialog.jsx
+│   │   ├── api.js              # envio da foto para a API
+│   │   ├── App.jsx             # interface web e integração com a API
+│   │   ├── clipboard.js        # cópia de texto
+│   │   ├── highlight.js        # cores do código, iguais às das peças
+│   │   ├── index.css           # layout e tema visual
+│   │   └── index.jsx           # ponto de entrada React
+│   ├── .gitignore
+│   ├── biome.json              # configuração do Biome
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── pics/                       # imagens de teste do kit atual e do antigo (old/)
+├── site/                       # site já compilado, servido pelo main.py
+├── tests/
+│   ├── api.py                  # testes da API
+│   ├── api_multiple.py         # testes da API com várias imagens
+│   ├── blocks_kit_antigo.json  # IDs usados nas fotos de pics/old/
+│   ├── core.py                 # testes do núcleo
+│   ├── core_multiple.py        # testes do núcleo com várias imagens
+│   ├── photos.py               # geração das imagens de pics/
+│   ├── results.json            # resultados esperados ou registrados
+│   ├── test_api.py             # teste de integração da API com o site
+│   ├── test_blocks.py          # testes automáticos do kit de blocos
+│   ├── test_core.py            # testes automáticos do núcleo
+│   └── test_docs.py            # confere se erros-e-cores.md está em dia
+├── .dockerignore
 ├── .editorconfig
 ├── .gitignore
 ├── .python-version
+├── Dockerfile                  # imagem Docker
+├── en.md                       # este README em inglês
 ├── LICENSE
-├── README.md
-├── en.md                          # Este README em inglês
-├── Dockerfile
+├── main.py                     # API FastAPI e endpoint POST /
 ├── pyproject.toml
-├── uv.lock
-├── main.py                        # API FastAPI e endpoint POST /
-├── schemas.py                     # Formatos de resposta da API
-├── blocks/
-│   ├── blocks.json                # Mapeamento dos IDs ArUco
-│   ├── blocks.pdf                 # Blocos físicos para impressão
-│   ├── problems.pdf               # 30 problemas de lógica para os alunos
-│   ├── gabarito.pdf               # Gabarito do professor
-│   ├── generator.py               # Geração dos marcadores
-│   ├── pdf.py                     # Desenho do blocks.pdf
-│   ├── problems.py                # Problemas, soluções e seus PDFs
-│   ├── assembly.py                # Montagem de um algoritmo com as peças
-│   ├── fonts/                     # Fonte dos enunciados (Lexend)
-│   └── arucos/                    # Imagens dos marcadores, em JPEG XL
-├── core/
-│   ├── __init__.py                # Torna core/ um pacote Python
-│   ├── converter.py               # Limpeza e conversão para Python
-│   ├── errors.py                  # Explicações de erro mostradas aos alunos
-│   ├── interpreter.py             # Interpretador seguro do pseudocódigo
-│   ├── labels.py                  # Texto impresso em cada bloco
-│   ├── pipeline.py                # Entrada única do processamento
-│   ├── images.py                  # Abertura das imagens, inclusive JXL
-│   └── reader.py                  # Leitura e ordenação dos ArUco
-├── docs/
-│   ├── capa.webp                  # Imagem deste README
-│   ├── erros-e-cores.md           # Documentação dos erros e das cores
-│   └── generate.py                # Geração do documento acima
-├── frontend/
-│   ├── .gitignore
-│   ├── biome.json                 # Configuração do Biome
-│   ├── index.html
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── vite.config.js
-│   ├── public/
-│   │   ├── favicon.svg
-│   │   ├── JetBrainsMonoNL-Bold.ttf
-│   │   └── Lexend-*.woff2
-│   └── src/
-│       ├── App.jsx                # Interface web e integração com a API
-│       ├── api.js                 # Envio da foto para a API
-│       ├── clipboard.js           # Cópia de texto
-│       ├── highlight.js           # Cores do código, iguais às das peças
-│       ├── index.css              # Layout e tema visual
-│       ├── index.jsx              # Ponto de entrada React
-│       └── components/            # Componentes React
-│           ├── ActionButton.jsx
-│           ├── Backdrop.jsx
-│           ├── CodeLines.jsx
-│           ├── CodePanel.jsx
-│           ├── ErrorPanel.jsx
-│           ├── GlassToggle.jsx
-│           ├── Stepper.jsx
-│           └── ZoomDialog.jsx
-├── site/                          # Site já compilado, servido pelo main.py
-├── pics/                          # Imagens de teste do kit atual
-│   └── old/                       # Fotos do kit antigo
-└── tests/
-    ├── api.py                     # Testes da API
-    ├── api_multiple.py            # Testes da API com várias imagens
-    ├── core.py                    # Testes do núcleo
-    ├── core_multiple.py           # Testes do núcleo com várias imagens
-    ├── photos.py                  # Geração das imagens de pics/
-    ├── blocks_kit_antigo.json     # IDs usados nas fotos de pics/old/
-    ├── test_api.py                # Teste de integração da API com o site
-    ├── test_blocks.py             # Testes automáticos do kit de blocos
-    ├── test_core.py               # Testes automáticos do núcleo
-    ├── test_docs.py               # Confere se erros-e-cores.md está em dia
-    └── results.json               # Resultados esperados ou registrados
+├── README.md
+├── schemas.py                  # formatos de resposta da API
+└── uv.lock
 ```
 
 ## Histórico de versões
