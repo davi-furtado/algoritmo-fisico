@@ -61,10 +61,10 @@ Instead of the steps above, with [Docker](https://docs.docker.com/get-started/ge
 
 ```bash
 docker build -t algoritmo-fisico .
-docker run --rm -p 8000:8000 algoritmo-fisico
+docker run --rm -p 80:8000 algoritmo-fisico
 ```
 
-Open `http://localhost:8000/`. The image uses the website already built in `site/`; after changing `frontend/`, build it again before creating the image.
+Open `http://localhost/`. The image uses the website already built in `site/`; after changing `frontend/`, build it again before creating the image.
 
 ## Usage
 
@@ -74,11 +74,11 @@ Run this in the root of the repository:
 uv run main.py
 ```
 
-The browser opens by itself at `http://localhost:8000`. The first run needs internet to download the dependencies; after that, the program works offline.
+The browser opens by itself at `http://localhost`. The first run needs internet to download the dependencies; after that, the program works offline. If port 80 is busy or blocked, the program uses 8000 and shows the address in the terminal.
 
 ### On a phone
 
-With the phone on the same Wi-Fi network as the computer, open in its browser the address shown in the terminal (for example, `http://192.168.0.10:8000`). The **Tirar foto** (take photo) button opens the camera directly. If the page does not open, check whether the computer's firewall allows Python on private networks; some school networks also keep devices from seeing each other.
+With the phone on the same Wi-Fi network as the computer, open in its browser the address shown in the terminal (for example, `http://192.168.0.10`). The **Tirar foto** (take photo) button opens the camera directly. If the page does not open, check whether the computer's firewall allows Python on private networks; some school networks also keep devices from seeing each other.
 
 ### Line by line
 
@@ -126,7 +126,7 @@ npm install
 npm run dev
 ```
 
-Vite shows the local URL, usually `http://localhost:5173`. When you are done, run `npm run build` and include the `site/` folder in the commit: it is what `main.py` serves. To use an API at another address, create `frontend/.env` with `VITE_API_URL=http://192.168.0.10:8000/`.
+Vite shows the local URL, usually `http://localhost:5173`. When you are done, run `npm run build` and include the `site/` folder in the commit: it is what `main.py` serves. To use an API at another address, create `frontend/.env` with `VITE_API_URL=http://192.168.0.10/`. Do the same with `http://localhost:8000/` if `main.py` opens on port 8000.
 
 ### Tests
 

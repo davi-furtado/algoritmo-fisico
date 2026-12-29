@@ -6,7 +6,7 @@ from pathlib import Path
 from httpx import post
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = "http://localhost:8000/"
+URL = "http://localhost/"
 
 expected = loads((ROOT / "tests" / "results.json").read_text("utf-8"))
 failures = 0

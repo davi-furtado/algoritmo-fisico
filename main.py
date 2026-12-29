@@ -20,7 +20,8 @@ from fastapi.staticfiles import StaticFiles
 from core import images, pipeline
 from schemas import ConversionResponse, ErrorResponse, ValidationErrorResponse
 
-PORT = 8000
+PORT = 80
+FALLBACK_PORT = 8000
 
 # Instância principal da aplicação FastAPI
 app = FastAPI(
@@ -153,16 +154,28 @@ def local_network_ip() -> str | None:
             return None
 
 
+def available_port() -> int:
+    """PORT, ou FALLBACK_PORT quando a primeira está ocupada ou bloqueada."""
+    try:
+        socket.create_server(("0.0.0.0", PORT)).close()
+    except OSError:
+        return FALLBACK_PORT
+    return PORT
+
+
 if __name__ == "__main__":
     from uvicorn import run
 
-    url = f"http://localhost:{PORT}"
+    port = available_port()
+    # O navegador já usa a porta 80 quando o endereço não traz outra
+    suffix = "" if port == 80 else f":{port}"
+    url = f"http://localhost{suffix}"
     ip = local_network_ip()
     print(f"\n  Algoritmo Físico aberto em {url}")
     if ip:
-        print(f"  No celular, na mesma rede Wi-Fi: http://{ip}:{PORT}")
+        print(f"  No celular, na mesma rede Wi-Fi: http://{ip}{suffix}")
     print("  Para encerrar, feche esta janela ou aperte Ctrl+C.\n", flush=True)
 
     # Espera o servidor subir antes de abrir o navegador
     Timer(1.5, webbrowser.open, [url]).start()
-    run(app, host="0.0.0.0", port=PORT, log_level="warning")
+    run(app, host="0.0.0.0", port=port, log_level="warning")
