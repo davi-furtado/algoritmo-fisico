@@ -72,10 +72,10 @@ Em vez dos passos acima, com o [Docker](https://docs.docker.com/get-started/get-
 
 ```bash
 docker build -t algoritmo-fisico .
-docker run --rm -p 8000:8000 algoritmo-fisico
+docker run --rm -p 80:8000 algoritmo-fisico
 ```
 
-Abra `http://localhost:8000/`. A imagem usa o site já compilado em `site/`; depois de alterar o `frontend/`, compile de novo antes de criá-la.
+Abra `http://localhost/`. A imagem usa o site já compilado em `site/`; depois de alterar o `frontend/`, compile de novo antes de criá-la.
 
 ## Como usar
 
@@ -85,13 +85,15 @@ Com o [uv](https://docs.astral.sh/uv/) instalado, execute na raiz do repositóri
 uv run main.py
 ```
 
-O navegador abre sozinho em `http://localhost:8000`. Na primeira vez é preciso
+O navegador abre sozinho em `http://localhost`. Na primeira vez é preciso
 internet para baixar as dependências; depois, o programa funciona sem ela.
+Se a porta 80 estiver ocupada ou bloqueada, o programa usa a 8000 e mostra o
+endereço no terminal.
 
 ### Pelo celular
 
 Com o celular na mesma rede Wi-Fi do computador, abra no navegador dele o
-endereço que aparece no terminal (por exemplo, `http://192.168.0.10:8000`). O
+endereço que aparece no terminal (por exemplo, `http://192.168.0.10`). O
 botão **Tirar foto** abre a câmera direto. Se a página não abrir, verifique se
 o firewall do computador libera o Python em redes privadas; algumas redes de
 escola também impedem que os aparelhos se enxerguem.
@@ -136,7 +138,7 @@ Quando há um erro, `error` traz o título dele e `help`, a explicação para o
 aluno: `why` (por que acontece), `fix` (como consertar), `example` (um algoritmo
 certo), `line` (a linha do pseudocódigo, contando de 1, ou `null`) e
 `python_line` (a mesma linha no Python, ou `null`). Já `steps` traz os passos do
-linha a linha. A documentação interativa fica em `http://localhost:8000/docs`.
+linha a linha. A documentação interativa fica em `http://localhost/docs`.
 
 ## Funcionamento interno
 
@@ -216,11 +218,12 @@ página a cada mudança. Ao terminar, execute `npm run build` e inclua a pasta
 
 #### API em outro computador
 
-O site repassa as fotos para a API que roda no mesmo computador, na porta 8000.
+O site repassa as fotos para a API que roda no mesmo computador, na porta 80.
+Se o `main.py` abrir na 8000, crie o arquivo abaixo com `http://localhost:8000/`.
 Para usar uma API em outro endereço, crie `frontend/.env` com a seguinte linha:
 
 ```env
-VITE_API_URL=http://192.168.0.10:8000/
+VITE_API_URL=http://192.168.0.10/
 ```
 
 Comandos disponíveis no `frontend/package.json`:

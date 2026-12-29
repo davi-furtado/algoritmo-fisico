@@ -3,7 +3,7 @@ from json import dumps
 from httpx import post
 
 img = input()
-url = "http://localhost:8000/"
+url = "http://localhost/"
 
 with open(img, "rb") as file:
     files = {"file": file}
