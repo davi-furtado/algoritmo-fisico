@@ -15,6 +15,7 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from core import images, pipeline
@@ -136,6 +137,12 @@ async def preview(file: UploadFile) -> Response:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
     _, jpeg = cv2.imencode(".jpeg", image)
     return Response(jpeg.tobytes(), media_type="image/jpeg")
+
+
+@app.get("/index.html", include_in_schema=False)
+def clean_index() -> RedirectResponse:
+    """Tira o index.html do endereço."""
+    return RedirectResponse("/", status.HTTP_302_FOUND)
 
 
 # Site já compilado (npm run build em frontend/). Fica por último para não
