@@ -66,6 +66,17 @@ uv run main.py
 
 O `uv` instala as dependências sozinho na primeira vez.
 
+### Com Docker
+
+Em vez dos passos acima, com o [Docker](https://docs.docker.com/get-started/get-docker/) instalado, rode na pasta do projeto:
+
+```bash
+docker build -t algoritmo-fisico .
+docker run --rm -p 8000:8000 algoritmo-fisico
+```
+
+Abra `http://localhost:8000/`. A imagem usa o site já compilado em `site/`; depois de alterar o `frontend/`, compile de novo antes de criá-la.
+
 ## Como usar
 
 Com o [uv](https://docs.astral.sh/uv/) instalado, execute na raiz do repositório:
@@ -262,6 +273,7 @@ algoritmo-fisico/
 ├── LICENSE
 ├── README.md
 ├── en.md                          # Este README em inglês
+├── Dockerfile
 ├── pyproject.toml
 ├── uv.lock
 ├── main.py                        # API FastAPI e endpoint POST /

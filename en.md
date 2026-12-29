@@ -55,6 +55,17 @@ uv run main.py
 
 `uv` installs the dependencies on its own the first time.
 
+### With Docker
+
+Instead of the steps above, with [Docker](https://docs.docker.com/get-started/get-docker/) installed, run this in the project folder:
+
+```bash
+docker build -t algoritmo-fisico .
+docker run --rm -p 8000:8000 algoritmo-fisico
+```
+
+Open `http://localhost:8000/`. The image uses the website already built in `site/`; after changing `frontend/`, build it again before creating the image.
+
 ## Usage
 
 Run this in the root of the repository:
