@@ -145,9 +145,11 @@ def clean_index() -> RedirectResponse:
     return RedirectResponse("/", status.HTTP_302_FOUND)
 
 
-# Site já compilado (npm run build em frontend/). Fica por último para não
-# esconder as rotas da API.
-app.mount("/", StaticFiles(directory=Path(__file__).parent / "site", html=True))
+# Site compilado pelo "npm run build", que não vai para o repositório. Sem ele,
+# só a API funciona. Fica por último para não esconder as rotas da API.
+SITE = Path(__file__).parent / "frontend" / "dist"
+if SITE.is_dir():
+    app.mount("/", StaticFiles(directory=SITE, html=True))
 
 
 def local_network_ip() -> str | None:
@@ -178,11 +180,15 @@ if __name__ == "__main__":
     suffix = "" if port == 80 else f":{port}"
     url = f"http://localhost{suffix}"
     ip = local_network_ip()
-    print(f"\n  Algoritmo Físico aberto em {url}")
-    if ip:
-        print(f"  No celular, na mesma rede Wi-Fi: http://{ip}{suffix}")
+    if SITE.is_dir():
+        print(f"\n  Algoritmo Físico aberto em {url}")
+        if ip:
+            print(f"  No celular, na mesma rede Wi-Fi: http://{ip}{suffix}")
+        # Espera o servidor subir antes de abrir o navegador
+        Timer(1.5, webbrowser.open, [url]).start()
+    else:
+        print(f"\n  Só a API está no ar, em {url}")
+        print("  Para ter o site, execute na pasta frontend/:")
+        print("  npm install && npm run build")
     print("  Para encerrar, feche esta janela ou aperte Ctrl+C.\n", flush=True)
-
-    # Espera o servidor subir antes de abrir o navegador
-    Timer(1.5, webbrowser.open, [url]).start()
     run(app, host="0.0.0.0", port=port, log_level="warning")

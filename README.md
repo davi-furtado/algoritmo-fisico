@@ -52,7 +52,7 @@ Projeto com bolsa do CNPq, de setembro de 2025 a agosto de 2026.
 
 - Python 3.13 ou superior (o `uv` instala o 3.14, conforme `.python-version`).
 - [uv](https://docs.astral.sh/uv/) para instalar e executar o ambiente Python.
-- Node.js e npm apenas para quem for alterar o frontend.
+- [Node.js](https://nodejs.org/) e npm, para compilar o site.
 
 As dependências Python incluem FastAPI[standard], OpenCV, NumPy, imagecodecs (para JPEG XL) e Pillow. As dependências do site incluem React, React DOM, Vite e os plugins do Biome.
 
@@ -60,11 +60,16 @@ As dependências Python incluem FastAPI[standard], OpenCV, NumPy, imagecodecs (p
 
 ```powershell
 git clone https://github.com/davi-furtado/algoritmo-fisico.git
-cd algoritmo-fisico
+cd algoritmo-fisico/frontend
+npm install
+npm run build
+cd ..
 uv run main.py
 ```
 
-O `uv` instala as dependências sozinho na primeira vez.
+O `uv` instala as dependências do Python sozinho na primeira vez. O `npm run
+build` só precisa ser repetido quando o código do site mudar, como depois de um
+`git pull`.
 
 ### Com Docker
 
@@ -75,11 +80,12 @@ docker build -t algoritmo-fisico .
 docker run --rm -p 80:8000 algoritmo-fisico
 ```
 
-Abra `http://localhost/`. A imagem usa o site já compilado em `site/`; depois de alterar o `frontend/`, compile de novo antes de criá-la.
+Abra `http://localhost/`. O site é compilado dentro da imagem, então o Node.js não precisa estar instalado.
 
 ## Como usar
 
-Com o [uv](https://docs.astral.sh/uv/) instalado, execute na raiz do repositório:
+Com o [uv](https://docs.astral.sh/uv/) instalado e o site compilado (veja
+[Instalação](#instalação)), execute na raiz do repositório:
 
 ```powershell
 uv run main.py
@@ -213,8 +219,8 @@ npm run dev
 ```
 
 O Vite informa a URL local, normalmente `http://localhost:5173`, e atualiza a
-página a cada mudança. Ao terminar, execute `npm run build` e inclua a pasta
-`site/` no commit: é ela que o `main.py` mostra aos professores.
+página a cada mudança. Ao terminar, execute `npm run build`: o `main.py` mostra a
+pasta `frontend/dist/`, que não vai para o repositório.
 
 #### API em outro computador
 
@@ -230,7 +236,7 @@ Comandos disponíveis no `frontend/package.json`:
 
 ```powershell
 npm run dev       # servidor de desenvolvimento
-npm run build     # compila o site na pasta site/
+npm run build     # compila o site na pasta dist/
 npm run preview   # servir o build localmente
 npm run lint      # Biome
 npm run format    # Biome
@@ -264,7 +270,7 @@ antigo. Fotos reais do kit atual podem ser incluídas em `pics/`; depois, rode
 
 ### Estrutura
 
-Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*" "site/*"`); os comentários foram acrescentados à mão:
+Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*"`); os comentários foram acrescentados à mão:
 
 ```text
 algoritmo-fisico/
@@ -322,7 +328,6 @@ algoritmo-fisico/
 │   ├── package.json
 │   └── vite.config.js
 ├── pics/                       # imagens de teste do kit atual e do antigo (old/)
-├── site/                       # site já compilado, servido pelo main.py
 ├── tests/
 │   ├── api.py                  # testes da API
 │   ├── api_multiple.py         # testes da API com várias imagens

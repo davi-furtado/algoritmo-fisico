@@ -12,7 +12,7 @@ import imagecodecs
 from fastapi.testclient import TestClient
 
 from core import images
-from main import app
+from main import SITE, app
 
 FOTO = ROOT / "pics" / "02-cesta-de-frutas.jxl"
 
@@ -58,10 +58,10 @@ class TestApi(unittest.TestCase):
         self.assertEqual(corrompida.status_code, 200)
         self.assertIn("Não consegui abrir", corrompida.json()["error"])
 
+    @unittest.skipUnless(SITE.is_dir(), 'site não compilado: "npm run build"')
     def test_site_e_seus_arquivos_sao_servidos(self):
         pagina = self.client.get("/")
         self.assertEqual(pagina.status_code, 200)
-        # Falha se o index.html foi para o commit sem o resto da pasta site/
         script = pagina.text.split('src="')[1].split('"')[0]
         self.assertEqual(self.client.get(script).status_code, 200)
 

@@ -43,17 +43,21 @@ Project funded by a CNPq scholarship, from September 2025 to August 2026.
 
 - Python 3.13 or later (`uv` installs 3.14, as set in `.python-version`).
 - [uv](https://docs.astral.sh/uv/) to install and run the Python environment.
-- Node.js and npm only if you want to change the frontend.
+- [Node.js](https://nodejs.org/) and npm, to build the website.
 
 ### Steps
 
 ```powershell
 git clone https://github.com/davi-furtado/algoritmo-fisico.git
-cd algoritmo-fisico
+cd algoritmo-fisico/frontend
+npm install
+npm run build
+cd ..
 uv run main.py
 ```
 
-`uv` installs the dependencies on its own the first time.
+`uv` installs the Python dependencies on its own the first time. `npm run build`
+only needs to run again when the website code changes, such as after a `git pull`.
 
 ### With Docker
 
@@ -64,11 +68,12 @@ docker build -t algoritmo-fisico .
 docker run --rm -p 80:8000 algoritmo-fisico
 ```
 
-Open `http://localhost/`. The image uses the website already built in `site/`; after changing `frontend/`, build it again before creating the image.
+Open `http://localhost/`. The website is built inside the image, so Node.js does not need to be installed.
 
 ## Usage
 
-Run this in the root of the repository:
+With the website built (see [Installation](#installation)), run this in the root
+of the repository:
 
 ```powershell
 uv run main.py
@@ -92,7 +97,7 @@ Content-Type: multipart/form-data
 Field: file
 ```
 
-The response contains `pseudocode`, `python`, `output`, `error`, `help` and `steps`. When there is an error, `error` has its title and `help` the explanation for the student: `why`, `fix`, `example`, `line` and `python_line`. The interactive documentation is at `http://localhost:8000/docs`.
+The response contains `pseudocode`, `python`, `output`, `error`, `help` and `steps`. When there is an error, `error` has its title and `help` the explanation for the student: `why`, `fix`, `example`, `line` and `python_line`. The interactive documentation is at `http://localhost/docs`.
 
 ## How it works
 
@@ -126,7 +131,7 @@ npm install
 npm run dev
 ```
 
-Vite shows the local URL, usually `http://localhost:5173`. When you are done, run `npm run build` and include the `site/` folder in the commit: it is what `main.py` serves. To use an API at another address, create `frontend/.env` with `VITE_API_URL=http://192.168.0.10/`. Do the same with `http://localhost:8000/` if `main.py` opens on port 8000.
+Vite shows the local URL, usually `http://localhost:5173`. When you are done, run `npm run build`: `main.py` serves the `frontend/dist/` folder, which is not committed. To use an API at another address, create `frontend/.env` with `VITE_API_URL=http://192.168.0.10/`. Do the same with `http://localhost:8000/` if `main.py` opens on port 8000.
 
 ### Tests
 
@@ -138,7 +143,7 @@ The tests check the API with the website, the block kit, the solution of the 30 
 
 ### Structure
 
-Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*" "site/*"`); the comments were added by hand:
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*"`); the comments were added by hand:
 
 ```text
 algoritmo-fisico/
@@ -196,7 +201,6 @@ algoritmo-fisico/
 │   ├── package.json
 │   └── vite.config.js
 ├── pics/                       # test images of the current kit and the old one (old/)
-├── site/                       # built website, served by main.py
 ├── tests/
 │   ├── api.py                  # API tests
 │   ├── api_multiple.py         # API tests with several images

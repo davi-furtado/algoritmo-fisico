@@ -10,7 +10,8 @@ __pycache__
 *.pyc
 build
 dist
+frontend/node_modules
+frontend/dist
 *.spec
-frontend
 pics
 tests
