@@ -10,11 +10,7 @@ const proxy = {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Pasta servida pelo main.py; vai para o repositório para dispensar o Node
-  build: {
-    outDir: '../site',
-    emptyOutDir: true
-  },
+  // npm run build gera frontend/dist, que o main.py e o Docker servem
   server: {
     host: true,
     proxy

@@ -58,10 +58,13 @@ class TestApi(unittest.TestCase):
         self.assertEqual(corrompida.status_code, 200)
         self.assertIn("Não consegui abrir", corrompida.json()["error"])
 
+    @unittest.skipUnless(
+        (ROOT / "frontend" / "dist").is_dir(),
+        "rode `npm run build` em frontend/ para testar o site",
+    )
     def test_site_e_seus_arquivos_sao_servidos(self):
         pagina = self.client.get("/")
         self.assertEqual(pagina.status_code, 200)
-        # Falha se o index.html foi para o commit sem o resto da pasta site/
         script = pagina.text.split('src="')[1].split('"')[0]
         self.assertEqual(self.client.get(script).status_code, 200)
 

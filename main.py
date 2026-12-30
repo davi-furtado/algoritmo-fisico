@@ -145,9 +145,11 @@ def clean_index() -> RedirectResponse:
     return RedirectResponse("/", status.HTTP_302_FOUND)
 
 
-# Site já compilado (npm run build em frontend/). Fica por último para não
-# esconder as rotas da API.
-app.mount("/", StaticFiles(directory=Path(__file__).parent / "site", html=True))
+# Site compilado (npm run build em frontend/). Fica por último para não
+# esconder as rotas da API. Sem a pasta, a API funciona e só o site fica fora.
+SITE = Path(__file__).parent / "frontend" / "dist"
+if SITE.is_dir():
+    app.mount("/", StaticFiles(directory=SITE, html=True))
 
 
 def local_network_ip() -> str | None:
@@ -181,6 +183,8 @@ if __name__ == "__main__":
     print(f"\n  Algoritmo Físico aberto em {url}")
     if ip:
         print(f"  No celular, na mesma rede Wi-Fi: http://{ip}{suffix}")
+    if not SITE.is_dir():
+        print("  Site não encontrado: rode `npm run build` em frontend/ antes.")
     print("  Para encerrar, feche esta janela ou aperte Ctrl+C.\n", flush=True)
 
     # Espera o servidor subir antes de abrir o navegador
