@@ -4,12 +4,13 @@
 
 _Monte um algoritmo com blocos de papel, fotografe e veja o que ele faz._
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=for-the-badge)](LICENSE)
+<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
+<img src="docs/icons/fastapi.svg" width="48" height="48" alt="FastAPI" title="FastAPI" />
+<img src="docs/icons/react.svg" width="48" height="48" alt="React" title="React" />
+<img src="docs/icons/javascript.svg" width="48" height="48" alt="JavaScript" title="JavaScript" />
+<img src="docs/icons/opencv.svg" width="48" height="48" alt="OpenCV" title="OpenCV" />
+
+[![Licença MIT](docs/icons/licenca-mit.svg)](LICENSE)
 
 🇧🇷 Português | [🇺🇸 English](en.md)
 
@@ -271,7 +272,7 @@ antigo. Fotos reais do kit atual podem ser incluídas em `pics/`; depois, rode
 
 ### Estrutura
 
-Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*"`); os comentários foram acrescentados à mão:
+Gerada com o [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*" "docs/icons/*"`); os comentários foram acrescentados à mão:
 
 ```text
 algoritmo-fisico/
@@ -301,6 +302,7 @@ algoritmo-fisico/
 │   ├── pipeline.py             # entrada única do processamento
 │   └── reader.py               # leitura e ordenação dos ArUco
 ├── docs/
+│   ├── icons/                  # imagens deste README e os links delas
 │   ├── capa.webp               # imagem deste README
 │   ├── erros-e-cores.md        # documentação dos erros e das cores
 │   └── generate.py             # geração do documento acima

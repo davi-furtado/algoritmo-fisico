@@ -4,12 +4,13 @@
 
 _Build an algorithm with paper blocks, take a photo and see what it does._
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-[![License MIT](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
+<img src="docs/icons/fastapi.svg" width="48" height="48" alt="FastAPI" title="FastAPI" />
+<img src="docs/icons/react.svg" width="48" height="48" alt="React" title="React" />
+<img src="docs/icons/javascript.svg" width="48" height="48" alt="JavaScript" title="JavaScript" />
+<img src="docs/icons/opencv.svg" width="48" height="48" alt="OpenCV" title="OpenCV" />
+
+[![License MIT](docs/icons/license-mit.svg)](LICENSE)
 
 [🇧🇷 Português](README.md) | 🇺🇸 English
 
@@ -143,7 +144,7 @@ The tests check the API with the website, the block kit, the solution of the 30 
 
 ### Structure
 
-Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*"`); the comments were added by hand:
+Generated with [PyleTree](https://github.com/davi-furtado/pyletree) (`pyletree -git -d -n -i "blocks/arucos/*" "frontend/public/*" "pics/*" "docs/icons/*"`); the comments were added by hand:
 
 ```text
 algoritmo-fisico/
@@ -173,6 +174,7 @@ algoritmo-fisico/
 │   ├── pipeline.py             # single entry point of the processing
 │   └── reader.py               # reads and sorts the ArUco markers
 ├── docs/
+│   ├── icons/                  # images of this README and their links
 │   ├── capa.webp               # image of this README
 │   ├── erros-e-cores.md        # documentation of errors and colors
 │   └── generate.py             # generates the document above
