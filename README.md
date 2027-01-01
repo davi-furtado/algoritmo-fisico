@@ -4,12 +4,11 @@
 
 _Monte um algoritmo com blocos de papel, fotografe e veja o que ele faz._
 
-<img src="docs/icons/python.svg" width="48" height="48" alt="Python" title="Python" />
-<img src="docs/icons/fastapi.svg" width="48" height="48" alt="FastAPI" title="FastAPI" />
-<img src="docs/icons/react.svg" width="48" height="48" alt="React" title="React" />
-<img src="docs/icons/javascript.svg" width="48" height="48" alt="JavaScript" title="JavaScript" />
-<img src="docs/icons/opencv.svg" width="48" height="48" alt="OpenCV" title="OpenCV" />
-
+![Python](docs/icons/python.svg)
+![FastAPI](docs/icons/fastapi.svg)
+![React](docs/icons/react.svg)
+![JavaScript](docs/icons/javascript.svg)
+![OpenCV](docs/icons/opencv.svg)
 [![Licença MIT](docs/icons/licenca-mit.svg)](LICENSE)
 
 🇧🇷 Português | [🇺🇸 English](en.md)
