@@ -1,4 +1,5 @@
-"""Gera erros-e-cores.md, a documentação dos erros e das cores do código.
+"""
+Gera erros-e-cores.md, a documentação dos erros e das cores do código.
 
 Uso: uv run docs/generate.py
 

@@ -1,5 +1,6 @@
 // navigator.clipboard só existe em https ou localhost. Pelo celular o site é
 // aberto em http://192.168..., então é preciso copiar pelo método antigo.
+
 export async function copyToClipboard(text) {
   try {
     await navigator.clipboard.writeText(text)

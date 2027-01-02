@@ -8,7 +8,8 @@ from cv2 import aruco
 
 
 def sanitize_filename(text: str) -> str:
-    """Sanitiza o texto de um bloco substituindo operadores e caracteres especiais por nomes seguros.
+    """
+    Sanitiza o texto de um bloco substituindo operadores e caracteres especiais por nomes seguros.
 
     Garante que os nomes dos arquivos salvos em disco não contenham caracteres
     inválidos ou problemáticos em sistemas de arquivos (como '/', '*', '>', etc.).
@@ -52,7 +53,8 @@ def sanitize_filename(text: str) -> str:
 def generate_aruco_markers(
     config_file: str = "blocks.json", output_dir: str = "arucos"
 ) -> None:
-    """Lê o mapeamento do arquivo JSON e gera as imagens dos marcadores ArUco com borda branca.
+    """
+    Lê o mapeamento do arquivo JSON e gera as imagens dos marcadores ArUco com borda branca.
 
     Para cada ID definido no arquivo de configuração, gera a imagem do marcador correspondente
     utilizando o dicionário `DICT_5X5_250`, adiciona uma borda de segurança branca (quiet zone)
