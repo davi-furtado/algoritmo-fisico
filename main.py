@@ -73,7 +73,8 @@ async def convert(
         ),
     ],
 ) -> ConversionResponse:
-    """Processa o upload de uma imagem contendo marcadores ArUco de pseudocódigo.
+    """
+    Processa o upload de uma imagem contendo marcadores ArUco de pseudocódigo.
 
     A função valida o tipo do arquivo, lê os marcadores ArUco para gerar o pseudocódigo,
     converte-o para Python, interpreta o algoritmo e retorna o resultado. A imagem é

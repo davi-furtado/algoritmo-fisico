@@ -1,4 +1,5 @@
-"""Os 30 problemas de lógica, com uma solução montada com as peças do kit.
+"""
+Os 30 problemas de lógica, com uma solução montada com as peças do kit.
 
 Uso: uv run blocks/problems.py
 

@@ -1,4 +1,5 @@
-"""Gera pics: imagens que imitam fotos do kit montado sobre uma mesa.
+"""
+Gera pics: imagens que imitam fotos do kit montado sobre uma mesa.
 
 Uso: uv run tests/photos.py
 

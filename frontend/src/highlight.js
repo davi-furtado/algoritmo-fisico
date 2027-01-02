@@ -1,5 +1,6 @@
 // Cada palavra recebe a cor da peça do kit, também no Python: "DIGA" e "print"
 // ficam da mesma cor. Os nomes são os de CORES, em blocks/pdf.py.
+
 const WORDS = {
   pseudocode: {
     algoritmo: ['INÍCIO', 'FIM'],

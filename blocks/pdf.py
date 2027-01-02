@@ -1,4 +1,5 @@
-"""Desenha blocks.pdf, com todas as peças prontas para imprimir e recortar.
+"""
+Desenha blocks.pdf, com todas as peças prontas para imprimir e recortar.
 
 Uso: uv run blocks/pdf.py
 
